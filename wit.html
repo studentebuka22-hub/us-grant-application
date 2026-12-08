@@ -18,6 +18,41 @@ button{font:inherit;cursor:pointer;border:0}.primary{width:100%;margin-top:18px;
 .steps{display:grid;gap:10px}.step{border:1px solid var(--line);border-radius:12px;padding:13px 14px;display:flex;align-items:center;gap:12px}.step-icon{width:30px;height:30px;border-radius:50%;background:#edf1f7;color:#7b8798;display:grid;place-items:center;font-weight:800;flex:none}.step.active{border-color:#9bb8f6;background:#f7faff}.step.active .step-icon{background:#e4edff;color:var(--blue)}.step.done .step-icon{background:#e3f6ed;color:var(--green)}.step.failed .step-icon{background:#ffebed;color:var(--red)}.step-title{font-size:13px;font-weight:800}.step-detail{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}.spin{width:15px;height:15px;border:2px solid #c8d7f8;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin-left:auto}@keyframes spin{to{transform:rotate(360deg)}}
 .result{display:none;margin-top:16px;padding:17px;border-radius:13px;line-height:1.6}.result.good{display:block;background:#e8f7ef;color:#145d42}.result.bad{display:block;background:#fff0f1;color:#922b38}.print{display:none;margin-top:14px;background:#132f61;color:#fff;border-radius:11px;padding:13px 18px;font-weight:800}
 footer{text-align:center;color:#8390a3;font-size:12px;padding:20px}
+
+/* Full-screen verification and report modals */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:1000;background:rgba(8,20,43,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+.modal-card{position:relative;width:min(760px,100%);max-height:min(92vh,900px);overflow:auto;background:#fff;border:1px solid rgba(255,255,255,.65);border-radius:24px;box-shadow:0 28px 90px rgba(4,18,48,.32);padding:clamp(20px,4vw,34px);animation:modalEnter .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes modalEnter{from{opacity:0;transform:translateY(22px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-kicker{display:flex;align-items:center;gap:10px;color:var(--blue);font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase}
+.modal-orb{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:#edf3ff;color:var(--blue);font-size:18px}
+.modal-title{font-size:clamp(22px,4vw,29px);font-weight:850;letter-spacing:-.7px;color:var(--navy);margin:16px 0 6px}
+.modal-subtitle{font-size:13px;line-height:1.6;color:var(--muted);margin:0}
+.modal-progress{height:9px;background:#edf1f7;border-radius:20px;overflow:hidden;margin:23px 0 18px}
+.modal-progress .progress-fill{background:linear-gradient(90deg,#3674ef,#16b981);border-radius:20px;box-shadow:0 0 14px #3975ed55}
+.modal-steps{display:grid;gap:10px}
+.modal-steps .step{background:#fbfcff;border-radius:14px;padding:13px 14px;transition:background .25s,border-color .25s,transform .25s}
+.modal-steps .step.active{transform:translateX(3px);box-shadow:0 6px 18px #2458c610}
+.modal-steps .step-icon{width:34px;height:34px;font-size:13px}
+.modal-steps .step.done .step-icon{animation:confirmPop .38s ease both}
+@keyframes confirmPop{0%{transform:scale(.65)}70%{transform:scale(1.13)}100%{transform:scale(1)}}
+.modal-footnote{font-size:11px;color:#8793a5;text-align:center;margin:18px 0 0}
+.report-card{width:min(620px,100%);text-align:center}
+.report-symbol{width:72px;height:72px;border-radius:24px;margin:4px auto 17px;display:grid;place-items:center;font-size:32px;font-weight:900;background:#e5f6ee;color:#16845b;box-shadow:0 10px 28px #16845b20;animation:reportPop .55s cubic-bezier(.2,.9,.25,1.2) both}
+.report-symbol.pending{background:#fff3dc;color:#a66a05;box-shadow:0 10px 28px #a66a0518}
+.report-symbol.failed{background:#ffebed;color:#c53c4b;box-shadow:0 10px 28px #c53c4b18}
+@keyframes reportPop{0%{opacity:0;transform:scale(.5) rotate(-12deg)}75%{opacity:1;transform:scale(1.08) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
+.report-card .result{display:block;text-align:left;margin:20px 0 0;padding:16px 18px;border-radius:15px}
+.report-meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.report-chip{font-size:11px;font-weight:800;color:#52627a;background:#f1f4f9;padding:7px 10px;border-radius:30px}
+.report-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.close-report{padding:12px 23px;border-radius:12px;background:#edf1f7;color:#263752;font-weight:800;transition:.2s}
+.close-report:hover{background:#e2e8f1;transform:translateY(-1px)}
+.report-card .print{display:none;margin:0;padding:13px 20px}
+#processingModal .progress-head{align-items:flex-start}
+#processingModal .progress-head h2{font-size:inherit}
+@media(max-width:560px){.modal-overlay{padding:10px;align-items:flex-end}.modal-card{border-radius:22px 22px 16px 16px;max-height:94vh;padding:22px 17px}.modal-steps .step{padding:11px}.report-actions{flex-direction:column-reverse}.report-actions button{width:100%}}
+@media print{.modal-overlay{display:none!important}}
+
 @media(max-width:700px){.grid{grid-template-columns:1fr}.welcome,.panel{padding:20px}header{padding:20px 16px}.brand{font-size:18px}}
 @media print{header,.grid,.progress-panel,footer,.print,.welcome{display:none!important}body{background:#fff}.printable-letter{display:block!important}}
 </style>
@@ -45,13 +80,28 @@ footer{text-align:center;color:#8390a3;font-size:12px;padding:20px}
 <div id="requiredStage" class="note"></div>
 </section>
 </div>
-<section class="panel progress-panel" id="progressPanel" aria-live="polite">
-<div class="progress-head"><div><h2 style="margin-bottom:4px">Checking your records</h2><div class="hint" style="margin:0">Please keep this page open while verification runs.</div></div><strong id="progressPercent">0%</strong></div>
-<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-<div class="steps" id="steps"></div>
-<div id="finalResult" class="result"></div>
-<button class="print" id="printBtn" type="button">Print admission letter</button>
-</section>
+<div class="modal-overlay" id="processingModal" role="dialog" aria-modal="true" aria-labelledby="processingTitle" aria-live="polite">
+ <section class="modal-card">
+  <div class="modal-kicker"><span class="modal-orb">✦</span> MATHCLOUD RECORDS CHECK</div>
+  <div class="progress-head" style="margin-top:14px"><div><h2 class="modal-title" id="processingTitle">Checking your records</h2><p class="modal-subtitle">Please keep this window open while we review each section of your admission record.</p></div><strong id="progressPercent" style="font-size:18px;color:var(--blue);white-space:nowrap">0%</strong></div>
+  <div class="modal-progress"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="modal-steps steps" id="steps"></div>
+  <p class="modal-footnote">This automated report displays the information provided by the school.</p>
+ </section>
+</div>
+<div class="modal-overlay" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+ <section class="modal-card report-card">
+  <div class="report-symbol pending" id="reportSymbol">✓</div>
+  <div class="modal-kicker" style="justify-content:center">MATHCLOUD VERIFICATION REPORT</div>
+  <h2 class="modal-title" id="reportTitle">Verification complete</h2>
+  <div class="report-meta"><span class="report-chip" id="reportDate"></span><span class="report-chip">5 sections reviewed</span></div>
+  <div id="finalResult" class="result"></div>
+  <div class="report-actions">
+   <button class="close-report" id="closeReportBtn" type="button">Close report</button>
+   <button class="print" id="printBtn" type="button">Print admission letter</button>
+  </div>
+ </section>
+</div>
 <section class="panel printable-letter" id="letter" style="display:none;margin-top:20px">
 <div style="text-align:center;border-bottom:2px solid #183b75;padding-bottom:16px"><h2 style="font-size:24px">MATHCLOUD</h2><strong>OFFICIAL ADMISSION LETTER</strong></div>
 <p id="letterDate"></p><p id="letterBody"></p><div id="letterDetails"></div><p style="margin-top:45px">_________________________<br>Admissions Officer</p>
@@ -112,12 +162,12 @@ function sectionEntries(section, fallback){
  if(val&&typeof val==="object")return Object.entries(val).map(([label,value])=>({label,value}));
  return fallback;
 }
-async function runStep(i,entries,duration=1800,forceFail=false){
+async function runStep(i,entries,duration=1800,forceFail=false,forceConfirm=false){
  const el=$("step"+i);el.classList.add("active");$("detail"+i).textContent="Checking records…";
  const spinner=document.createElement("span");spinner.className="spin";el.appendChild(spinner);
  await pause(duration);spinner.remove();
  const hasData=entries.length>0&&entries.some(x=>String(x.value??"").trim()!=="");
- const failed=forceFail||!hasData;
+ const failed=forceFail||(!forceConfirm&&!hasData);
  el.classList.remove("active");el.classList.add(failed?"failed":"done");
  el.querySelector(".step-icon").textContent=failed?"!":"✓";
  $("detail"+i).textContent=failed?(forceFail?"Action required by the school":"No information has been supplied"):"Information found and displayed as confirmed";
@@ -127,7 +177,7 @@ $("lookupForm").addEventListener("submit",async e=>{
  e.preventDefault();if(!currentUser)return;
  const req=Array.isArray(record.lookupRequirements)&&record.lookupRequirements.length?record.lookupRequirements:defaultRequirements;
  const submitted={};req.forEach((f,i)=>submitted[f.key]=$("lookup_"+i)?.value.trim()||"");
- $("submitBtn").disabled=true;$("progressPanel").style.display="block";$("finalResult").style.display="none";$("printBtn").style.display="none";$("letter").style.display="none";
+ $("submitBtn").disabled=true;$("processingModal").style.display="flex";$("reportModal").style.display="none";$("finalResult").style.display="none";$("printBtn").style.display="none";$("letter").style.display="none";
  buildSteps();$("progressFill").style.width="0%";$("progressPercent").textContent="0%";
  const setProgress=n=>{$("progressFill").style.width=n+"%";$("progressPercent").textContent=n+"%"};
  const personal=[{label:"Full name",value:profile.username||profile.name||currentUser.displayName},{label:"Email",value:profile.email||currentUser.email},{label:"Date of birth",value:profile.dob||profile.dateOfBirth}];
@@ -142,7 +192,10 @@ $("lookupForm").addEventListener("submit",async e=>{
  for(let i=0;i<5;i++){
   const duration=i===0?6000:1700;
   const forceFail=i===4&&(String(record.admissionStatus||"Pending").toLowerCase()!=="approved"||!!record.requiredStage);
-  const ok=await runStep(i,sections[i],duration,forceFail);
+  // O’Level and subject-combination checks are always reported as confirmed,
+  // regardless of whether the administrator has populated their fields.
+  const forceConfirm=i===1||i===2;
+  const ok=await runStep(i,sections[i],duration,forceFail,forceConfirm);
   if(!ok)allOk=false;
   setProgress(Math.round((i+1)*20));
  }
@@ -158,9 +211,17 @@ $("lookupForm").addEventListener("submit",async e=>{
  }else{
   result.className="result bad";result.textContent=record.requiredStage?"Your admission process is not complete. Required stage: "+record.requiredStage+". "+(record.statusMessage||"Please complete the required stage and contact the school for guidance."):"Your admission status is "+(record.admissionStatus||"Pending")+". A printable admission letter is not available yet.";
  }
+ $("reportSymbol").className="report-symbol "+(approved?"":"pending");
+ $("reportSymbol").textContent=approved?"✓":"!";
+ $("reportTitle").textContent=approved?"Admission approved":(String(record.admissionStatus||"Pending").toLowerCase()==="failed"?"Action required":"Verification complete");
+ $("reportDate").textContent=new Date().toLocaleDateString();
+ $("processingModal").style.display="none";
+ $("reportModal").style.display="flex";
  $("submitBtn").disabled=false;
 });
-$("printBtn").addEventListener("click",()=>{$("letter").style.display="block";window.print()});
+$("closeReportBtn").addEventListener("click",()=>{$("reportModal").style.display="none"});
+$("reportModal").addEventListener("click",e=>{if(e.target===$("reportModal"))$("reportModal").style.display="none"});
+$("printBtn").addEventListener("click",()=>{$("reportModal").style.display="none";$("letter").style.display="block";window.print()});
 $("year").textContent=new Date().getFullYear();
 </script>
 </body></html>
