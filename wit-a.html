@@ -55,7 +55,6 @@ button{border:0;border-radius:10px;padding:12px 15px;font-weight:800;cursor:poin
 </div>
 </main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 
@@ -70,7 +69,7 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.database(),$=id=>document.getElementById(id);
+const db=firebase.database(),$=id=>document.getElementById(id);
 let selectedUid="", users={};
 const defaults=[{key:"registrationNumber",label:"Registration number"},{key:"examYear",label:"Year of exam"},{key:"examNumber",label:"Exam number"}];
 const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -119,15 +118,17 @@ async function loadRecord(uid){
  $("letterDetails").innerHTML="";Object.entries(r.letterDetails||{}).forEach(([k,v])=>addPair("letterDetails",k,v,"Detail label","Detail value"));
  if(!$("letterDetails").querySelector(".entry"))addPair("letterDetails","","","Detail label","Detail value");
 }
-auth.onAuthStateChanged(async user=>{
- if(!user){showError("Please sign in with an authorized administrator account.");return}
+// No Firebase Authentication is used on this admin page.
+// Database access is still controlled by your Realtime Database security rules.
+(async()=>{
  try{
-  const snap=await db.ref("users/"+user.uid).once("value"),me=snap.val()||{};
-  const role=String(me.role||"").toLowerCase();
-  if(!["admin","super_admin","school_admin"].includes(role)){showError("Access denied. This page is restricted to admin, school_admin, and super_admin accounts.");return}
-  $("adminApp").style.display="grid";await loadUsers();resetEditor();
- }catch(e){showError("Could not verify administrator access: "+e.message)}
-});
+  $("adminApp").style.display="grid";
+  await loadUsers();
+  resetEditor();
+ }catch(e){
+  showError("Could not load users. Check your Firebase Realtime Database rules: "+e.message);
+ }
+})();
 $("userSelect").addEventListener("change",e=>loadRecord(e.target.value).catch(err=>alert("Could not load student: "+err.message)));
 $("reloadUsers").onclick=()=>loadUsers().catch(e=>alert(e.message));
 $("addLookup").onclick=()=>addLookup();
@@ -147,8 +148,7 @@ $("editor").addEventListener("submit",async e=>{
   contactInformation:pairsToObject("contactList"),
   letterMessage:$("letterMessage").value.trim(),
   letterDetails:pairsToObject("letterDetails"),
-  updatedAt:firebase.database.ServerValue.TIMESTAMP,
-  updatedBy:auth.currentUser.uid
+  updatedAt:firebase.database.ServerValue.TIMESTAMP
  };
  $("saveBtn").disabled=true;
  try{await db.ref("admissionRecords/"+selectedUid).update(data);$("saveMessage").className="message ok";$("saveMessage").textContent="Admission information saved successfully."}
