@@ -58,23 +58,23 @@ footer{text-align:center;color:#8390a3;font-size:12px;padding:20px}
 </style>
 </head>
 <body>
-<header><div class="head"><div class="logo">MC</div><div><div class="brand">MathCloud</div><div class="sub">STUDENT ADMISSION PORTAL</div></div></div></header>
+<header><div class="head"><div class="logo">MC</div><div><div class="brand" data-l="brandName">MathCloud</div><div class="sub" data-l="brandSub">STUDENT ADMISSION PORTAL</div></div></div></header>
 <main>
 <section class="welcome">
-<div class="eyebrow">Your SBA Withdrawal Page</div>
+<div class="eyebrow" data-l="eyebrow">Your student portal</div>
 <h1 id="welcomeTitle">Welcome back</h1>
-<p id="welcomeMessage">Your application has been activated sucessfully.</p>
+<p id="welcomeMessage">Your admission letter information will appear here after you sign in.</p>
 </section>
 <div class="grid">
 <section class="panel">
-<h2>Withdrawal Process</h2>
-<p class="hint">Enter you bank information.</p>
-<form id="lookupForm"><div id="lookupFields"></div><button class="primary" id="submitBtn" type="submit">Submit and verify details&nbsp; →</button></form>
-<p class="note">Your information record was checked.</p>
+<h2 data-l="lookupTitle">Admission letter lookup</h2>
+<p class="hint" data-l="lookupHint">To retrieve your admission letter, enter the details requested by your school.</p>
+<form id="lookupForm"><div id="lookupFields"></div><button class="primary" id="submitBtn" type="submit" data-l="submitBtn">Submit and verify details&nbsp; →</button></form>
+<p class="note" data-l="lookupNote">Your information is checked against the records supplied by the school. Verification animations indicate that a record was checked; they do not replace the school's official decision.</p>
 </section>
 <section class="panel">
-<h2>Withdrawal status</h2>
-<p class="hint">SBA reports.</p>
+<h2 data-l="statusTitle">Admission status</h2>
+<p class="hint" data-l="statusHint">The school may publish a message or instructions specific to your application.</p>
 <div id="statusBadge" class="status">● Awaiting verification</div>
 <p id="statusMessage" class="hint" style="margin-top:14px">Sign in and submit your details to view your current admission status.</p>
 <div id="requiredStage" class="note"></div>
@@ -82,32 +82,32 @@ footer{text-align:center;color:#8390a3;font-size:12px;padding:20px}
 </div>
 <div class="modal-overlay" id="processingModal" role="dialog" aria-modal="true" aria-labelledby="processingTitle" aria-live="polite">
  <section class="modal-card">
-  <div class="modal-kicker"><span class="modal-orb">✦</span> SBA GRANT CHECKER</div>
-  <div class="progress-head" style="margin-top:14px"><div><h2 class="modal-title" id="processingTitle">Checking your records</h2><p class="modal-subtitle">Please keep this window open while we review each section of your admission record.</p></div><strong id="progressPercent" style="font-size:18px;color:var(--blue);white-space:nowrap">0%</strong></div>
+  <div class="modal-kicker"><span class="modal-orb">✦</span> <span data-l="processingKicker">MATHCLOUD RECORDS CHECK</span></div>
+  <div class="progress-head" style="margin-top:14px"><div><h2 class="modal-title" id="processingTitle" data-l="processingTitle">Checking your records</h2><p class="modal-subtitle" data-l="processingSubtitle">Please keep this window open while we review each section of your admission record.</p></div><strong id="progressPercent" style="font-size:18px;color:var(--blue);white-space:nowrap">0%</strong></div>
   <div class="modal-progress"><div class="progress-fill" id="progressFill"></div></div>
   <div class="modal-steps steps" id="steps"></div>
-  <p class="modal-footnote">This automated report displays the information provided by the school.</p>
+  <p class="modal-footnote" data-l="processingFootnote">This automated report displays the information provided by the school.</p>
  </section>
 </div>
 <div class="modal-overlay" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
  <section class="modal-card report-card">
   <div class="report-symbol pending" id="reportSymbol">✓</div>
-  <div class="modal-kicker" style="justify-content:center">SBA VERIFICATION REPORT</div>
+  <div class="modal-kicker" style="justify-content:center" data-l="reportKicker">MATHCLOUD VERIFICATION REPORT</div>
   <h2 class="modal-title" id="reportTitle">Verification complete</h2>
-  <div class="report-meta"><span class="report-chip" id="reportDate"></span><span class="report-chip">5 sections reviewed</span></div>
+  <div class="report-meta"><span class="report-chip" id="reportDate"></span><span class="report-chip" data-l="reportChip">5 sections reviewed</span></div>
   <div id="finalResult" class="result"></div>
   <div class="report-actions">
-   <button class="close-report" id="closeReportBtn" type="button">Close report</button>
-   <button class="print" id="printBtn" type="button">Withdraw funds</button>
+   <button class="close-report" id="closeReportBtn" type="button" data-l="closeBtn">Close report</button>
+   <button class="print" id="printBtn" type="button" data-l="printBtn">Print admission letter</button>
   </div>
  </section>
 </div>
 <section class="panel printable-letter" id="letter" style="display:none;margin-top:20px">
-<div style="text-align:center;border-bottom:2px solid #183b75;padding-bottom:16px"><h2 style="font-size:24px">MATHCLOUD</h2><strong>OFFICIAL ADMISSION LETTER</strong></div>
-<p id="letterDate"></p><p id="letterBody"></p><div id="letterDetails"></div><p style="margin-top:45px">_________________________<br>Admissions Officer</p>
+<div style="text-align:center;border-bottom:2px solid #183b75;padding-bottom:16px"><h2 style="font-size:24px" data-l="letterSchool">MATHCLOUD</h2><strong data-l="letterHeading">OFFICIAL ADMISSION LETTER</strong></div>
+<p id="letterDate"></p><p id="letterBody"></p><div id="letterDetails"></div><p style="margin-top:45px">_________________________<br><span data-l="signatureLabel">Admissions Officer</span></p>
 </section>
 </main>
-<footer>© <span id="year"></span> MathCloud. All rights reserved.</footer>
+<footer>© <span id="year"></span> <span data-l="footerText">MathCloud. All rights reserved.</span></footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -129,32 +129,70 @@ const $=id=>document.getElementById(id);
 let currentUser=null, profile={}, record={};
 const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const defaultRequirements=[{key:"registrationNumber",label:"Registration number"},{key:"examYear",label:"Year of exam"},{key:"examNumber",label:"Exam number"}];
+const LABEL_DEFAULTS={
+brandName:"MathCloud",brandSub:"STUDENT ADMISSION PORTAL",eyebrow:"Your student portal",welcomeGreeting:"Welcome back",
+lookupTitle:"Admission letter lookup",lookupHint:"To retrieve your admission letter, enter the details requested by your school.",submitBtn:"Submit and verify details\u00a0 →",
+lookupNote:"Your information is checked against the records supplied by the school. Verification animations indicate that a record was checked; they do not replace the school's official decision.",
+statusTitle:"Admission status",statusHint:"The school may publish a message or instructions specific to your application.",statusAwaiting:"Awaiting verification",
+statusDefaultMessage:"Your admission status has not yet been updated by the school.",requiredActionPrefix:"Required action:",
+statusPending:"Pending",statusApproved:"Approved",statusFailed:"Failed",statusUnderReview:"Under Review",
+processingKicker:"MATHCLOUD RECORDS CHECK",processingTitle:"Checking your records",processingSubtitle:"Please keep this window open while we review each section of your admission record.",
+processingFootnote:"This automated report displays the information provided by the school.",
+step1:"Personal information",step2:"O’Level information",step3:"Subject combination",step4:"Contact information",step5:"Admission status",
+stepWaiting:"Waiting to check",stepChecking:"Checking records…",stepFound:"Information found and displayed as confirmed",stepActionRequired:"Action required by the school",stepNoInfo:"No information has been supplied",
+reportKicker:"MATHCLOUD VERIFICATION REPORT",reportChip:"5 sections reviewed",reportTitleApproved:"Admission approved",reportTitleFailed:"Action required",reportTitleDefault:"Verification complete",
+resultApproved:"Your admission has been approved. You may print your admission letter.",
+resultIncomplete:"Your admission process is not complete. Required stage: {stage}. {message}",
+resultIncompleteFallback:"Please complete the required stage and contact the school for guidance.",
+resultNotReady:"Your admission status is {status}. A printable admission letter is not available yet.",
+closeBtn:"Close report",printBtn:"Print admission letter",
+letterSchool:"MATHCLOUD",letterHeading:"OFFICIAL ADMISSION LETTER",letterDateLabel:"Date:",
+letterDefaultBody:"We are pleased to offer you admission. Please follow the instructions issued by the admissions office.",
+letterNameLabel:"Name",letterEmailLabel:"Email",signatureLabel:"Admissions Officer",footerText:"MathCloud. All rights reserved."
+};
+
+const L=k=>{const v=record&&record.labels&&record.labels[k];return (typeof v==="string"&&v.trim())?v:LABEL_DEFAULTS[k]};
+const fmt=(t,vars)=>t.replace(/\{(\w+)\}/g,(m,k)=>vars[k]??"");
+function applyLabels(){document.querySelectorAll("[data-l]").forEach(el=>{el.textContent=L(el.dataset.l)});}
+const statusKeys={"pending":"statusPending","approved":"statusApproved","failed":"statusFailed","under review":"statusUnderReview"};
+const statusName=s=>{const k=statusKeys[String(s||"").toLowerCase()];return k?L(k):s};
+let lookupSig="";
 function renderLookupFields(){
  const req=Array.isArray(record.lookupRequirements)&&record.lookupRequirements.length?record.lookupRequirements:defaultRequirements;
+ const sig=JSON.stringify(req);if(sig===lookupSig)return;lookupSig=sig;
+ const old={};document.querySelectorAll("#lookupFields input").forEach(i=>old[i.name]=i.value);
  $("lookupFields").innerHTML=req.map((f,i)=>`<label for="lookup_${i}">${escapeHTML(f.label||f.key)}</label><input id="lookup_${i}" name="${escapeHTML(f.key)}" autocomplete="off" required>`).join("");
+ document.querySelectorAll("#lookupFields input").forEach(i=>{if(old[i.name])i.value=old[i.name]});
 }
 function setStatus(){
  const s=record.admissionStatus||"Pending";
- $("statusBadge").textContent="● "+s;
+ $("statusBadge").textContent="● "+statusName(s);
  $("statusBadge").className="status "+(s.toLowerCase()==="approved"?"approved":s.toLowerCase()==="failed"||s.toLowerCase()==="not approved"?"failed":"");
- $("statusMessage").textContent=record.statusMessage||"Your admission status has not yet been updated by the school.";
- $("requiredStage").textContent=record.requiredStage?"Required action: "+record.requiredStage:"";
+ $("statusMessage").textContent=record.statusMessage||L("statusDefaultMessage");
+ $("requiredStage").textContent=record.requiredStage?L("requiredActionPrefix")+" "+record.requiredStage:"";
 }
+function renderAll(){
+ applyLabels();
+ $("welcomeTitle").textContent=L("welcomeGreeting")+", "+(profile.username||profile.name||(currentUser&&currentUser.displayName)||"Student");
+ $("welcomeMessage").textContent=record.welcomeMessage||"Your admission letter is ready. Enter your details below to retrieve and print your letter.";
+ renderLookupFields();setStatus();
+}
+applyLabels();
+let recordRef=null;
+// Admin edits now appear here instantly (realtime listener)
 auth.onAuthStateChanged(async user=>{
  if(!user){location.href="index.html";return}
  currentUser=user;
  try{
   const snap=await db.ref("users/"+user.uid).once("value");profile=snap.val()||{};
-  const rs=await db.ref("admissionRecords/"+user.uid).once("value");record=rs.val()||{};
-  $("welcomeTitle").textContent="Welcome back, "+(profile.username||profile.name||user.displayName||"Student");
-  $("welcomeMessage").textContent=record.welcomeMessage||"Your admission letter is ready. Enter your details below to retrieve and print your letter.";
-  renderLookupFields();setStatus();
+  if(recordRef)recordRef.off();
+  recordRef=db.ref("admissionRecords/"+user.uid);
+  recordRef.on("value",rs=>{record=rs.val()||{};renderAll()},e=>{$("welcomeMessage").textContent="We could not load your admission details. Please refresh or contact the school.";console.error(e)});
  }catch(e){$("welcomeMessage").textContent="We could not load your admission details. Please refresh or contact the school.";console.error(e)}
 });
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-const stepDefs=["Personal information","O’Level information","Subject combination","Contact information","Admission status"];
 function buildSteps(){
- $("steps").innerHTML=stepDefs.map((s,i)=>`<div class="step" id="step${i}"><div class="step-icon">${i+1}</div><div><div class="step-title">${s}</div><div class="step-detail" id="detail${i}">Waiting to check</div></div></div>`).join("");
+ $("steps").innerHTML=[1,2,3,4,5].map((n,i)=>`<div class="step" id="step${i}"><div class="step-icon">${n}</div><div><div class="step-title">${escapeHTML(L("step"+n))}</div><div class="step-detail" id="detail${i}">${escapeHTML(L("stepWaiting"))}</div></div></div>`).join("");
 }
 function sectionEntries(section, fallback){
  const val=record[section];
@@ -163,14 +201,14 @@ function sectionEntries(section, fallback){
  return fallback;
 }
 async function runStep(i,entries,duration=1800,forceFail=false,forceConfirm=false){
- const el=$("step"+i);el.classList.add("active");$("detail"+i).textContent="Checking records…";
+ const el=$("step"+i);el.classList.add("active");$("detail"+i).textContent=L("stepChecking");
  const spinner=document.createElement("span");spinner.className="spin";el.appendChild(spinner);
  await pause(duration);spinner.remove();
  const hasData=entries.length>0&&entries.some(x=>String(x.value??"").trim()!=="");
  const failed=forceFail||(!forceConfirm&&!hasData);
  el.classList.remove("active");el.classList.add(failed?"failed":"done");
  el.querySelector(".step-icon").textContent=failed?"!":"✓";
- $("detail"+i).textContent=failed?(forceFail?"Action required by the school":"No information has been supplied"):"Information found and displayed as confirmed";
+ $("detail"+i).textContent=failed?(forceFail?L("stepActionRequired"):L("stepNoInfo")):L("stepFound");
  return !failed;
 }
 $("lookupForm").addEventListener("submit",async e=>{
@@ -202,18 +240,18 @@ $("lookupForm").addEventListener("submit",async e=>{
  const result=$("finalResult");result.style.display="block";
  const approved=String(record.admissionStatus||"").toLowerCase()==="approved"&&!record.requiredStage;
  if(approved){
-  result.className="result good";result.textContent=record.statusMessage||"Your admission has been approved. You may print your admission letter.";
+  result.className="result good";result.textContent=record.statusMessage||L("resultApproved");
   $("printBtn").style.display="inline-block";
-  $("letterDate").textContent="Date: "+new Date().toLocaleDateString();
-  $("letterBody").textContent=record.letterMessage||"We are pleased to offer you admission. Please follow the instructions issued by the admissions office.";
-  const rows=[["Name",profile.username||profile.name||currentUser.displayName||""],["Email",profile.email||currentUser.email||""],...Object.entries(record.letterDetails||{})];
+  $("letterDate").textContent=L("letterDateLabel")+" "+new Date().toLocaleDateString();
+  $("letterBody").textContent=record.letterMessage||L("letterDefaultBody");
+  const rows=[[L("letterNameLabel"),profile.username||profile.name||currentUser.displayName||""],[L("letterEmailLabel"),profile.email||currentUser.email||""],...Object.entries(record.letterDetails||{})];
   $("letterDetails").innerHTML="<table style='width:100%;border-collapse:collapse'>"+rows.map(([k,v])=>`<tr><th style="text-align:left;border:1px solid #ddd;padding:9px">${escapeHTML(k)}</th><td style="border:1px solid #ddd;padding:9px">${escapeHTML(v)}</td></tr>`).join("")+"</table>";
  }else{
-  result.className="result bad";result.textContent=record.requiredStage?"Your admission process is not complete. Required stage: "+record.requiredStage+". "+(record.statusMessage||"Please complete the required stage and contact the school for guidance."):"Your admission status is "+(record.admissionStatus||"Pending")+". A printable admission letter is not available yet.";
+  result.className="result bad";result.textContent=record.requiredStage?fmt(L("resultIncomplete"),{stage:record.requiredStage,message:record.statusMessage||L("resultIncompleteFallback")}):fmt(L("resultNotReady"),{status:statusName(record.admissionStatus||"Pending")});
  }
  $("reportSymbol").className="report-symbol "+(approved?"":"pending");
  $("reportSymbol").textContent=approved?"✓":"!";
- $("reportTitle").textContent=approved?"Admission approved":(String(record.admissionStatus||"Pending").toLowerCase()==="failed"?"Action required":"Verification complete");
+ $("reportTitle").textContent=approved?L("reportTitleApproved"):(String(record.admissionStatus||"Pending").toLowerCase()==="failed"?L("reportTitleFailed"):L("reportTitleDefault"));
  $("reportDate").textContent=new Date().toLocaleDateString();
  $("processingModal").style.display="none";
  $("reportModal").style.display="flex";
