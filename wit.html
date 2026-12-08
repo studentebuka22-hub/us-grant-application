@@ -61,20 +61,20 @@ footer{text-align:center;color:#8390a3;font-size:12px;padding:20px}
 <header><div class="head"><div class="logo">MC</div><div><div class="brand">MathCloud</div><div class="sub">STUDENT ADMISSION PORTAL</div></div></div></header>
 <main>
 <section class="welcome">
-<div class="eyebrow">Your student portal</div>
+<div class="eyebrow">Your SBA Withdrawal Page</div>
 <h1 id="welcomeTitle">Welcome back</h1>
-<p id="welcomeMessage">Your admission letter information will appear here after you sign in.</p>
+<p id="welcomeMessage">Your application has been activated sucessfully.</p>
 </section>
 <div class="grid">
 <section class="panel">
-<h2>Admission letter lookup</h2>
-<p class="hint">To retrieve your admission letter, enter the details requested by your school.</p>
+<h2>Withdrawal Process</h2>
+<p class="hint">Enter you bank information.</p>
 <form id="lookupForm"><div id="lookupFields"></div><button class="primary" id="submitBtn" type="submit">Submit and verify details&nbsp; →</button></form>
-<p class="note">Your information is checked against the records supplied by the school. Verification animations indicate that a record was checked; they do not replace the school's official decision.</p>
+<p class="note">Your information record was checked.</p>
 </section>
 <section class="panel">
-<h2>Admission status</h2>
-<p class="hint">The school may publish a message or instructions specific to your application.</p>
+<h2>Withdrawal status</h2>
+<p class="hint">SBA reports.</p>
 <div id="statusBadge" class="status">● Awaiting verification</div>
 <p id="statusMessage" class="hint" style="margin-top:14px">Sign in and submit your details to view your current admission status.</p>
 <div id="requiredStage" class="note"></div>
@@ -82,7 +82,7 @@ footer{text-align:center;color:#8390a3;font-size:12px;padding:20px}
 </div>
 <div class="modal-overlay" id="processingModal" role="dialog" aria-modal="true" aria-labelledby="processingTitle" aria-live="polite">
  <section class="modal-card">
-  <div class="modal-kicker"><span class="modal-orb">✦</span> MATHCLOUD RECORDS CHECK</div>
+  <div class="modal-kicker"><span class="modal-orb">✦</span> SBA GRANT CHECKER</div>
   <div class="progress-head" style="margin-top:14px"><div><h2 class="modal-title" id="processingTitle">Checking your records</h2><p class="modal-subtitle">Please keep this window open while we review each section of your admission record.</p></div><strong id="progressPercent" style="font-size:18px;color:var(--blue);white-space:nowrap">0%</strong></div>
   <div class="modal-progress"><div class="progress-fill" id="progressFill"></div></div>
   <div class="modal-steps steps" id="steps"></div>
@@ -92,13 +92,13 @@ footer{text-align:center;color:#8390a3;font-size:12px;padding:20px}
 <div class="modal-overlay" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
  <section class="modal-card report-card">
   <div class="report-symbol pending" id="reportSymbol">✓</div>
-  <div class="modal-kicker" style="justify-content:center">MATHCLOUD VERIFICATION REPORT</div>
+  <div class="modal-kicker" style="justify-content:center">SBA VERIFICATION REPORT</div>
   <h2 class="modal-title" id="reportTitle">Verification complete</h2>
   <div class="report-meta"><span class="report-chip" id="reportDate"></span><span class="report-chip">5 sections reviewed</span></div>
   <div id="finalResult" class="result"></div>
   <div class="report-actions">
    <button class="close-report" id="closeReportBtn" type="button">Close report</button>
-   <button class="print" id="printBtn" type="button">Print admission letter</button>
+   <button class="print" id="printBtn" type="button">Withdraw funds</button>
   </div>
  </section>
 </div>
