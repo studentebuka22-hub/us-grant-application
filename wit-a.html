@@ -93,11 +93,8 @@ code{background:#eef2fa;padding:1px 5px;border-radius:5px}
 </div>
 
 <div class="pane" id="pane-verify">
-<p class="hint">Rename each verification step and fill in the entries shown during the checking animation.</p>
-<div class="block"><h3>Automatic steps</h3><p class="small">Filled from the student's account.</p>
-<div class="lfield"><label>Step 1 name</label><div class="lrow"><input data-label="step1"><button type="button" class="reset" data-reset="step1" title="Reset">↺</button></div></div>
-<div class="lfield"><label>Step 5 name</label><div class="lrow"><input data-label="step5"><button type="button" class="reset" data-reset="step5" title="Reset">↺</button></div></div>
-</div>
+<p class="hint">Rename each step, customise the messages shown while it is being processed, and fill in the entries.</p>
+<div class="block"><h3>Automatic steps</h3><p class="small">Filled from the student's account.</p><div id="autoSteps"></div></div>
 <div id="sections"></div>
 </div>
 
@@ -147,7 +144,7 @@ resultNotReady:"Your admission status is {status}. A printable admission letter 
 closeBtn:"Close report",printBtn:"Print admission letter",
 letterSchool:"MATHCLOUD",letterHeading:"OFFICIAL ADMISSION LETTER",letterDateLabel:"Date:",
 letterDefaultBody:"We are pleased to offer you admission. Please follow the instructions issued by the admissions office.",
-letterNameLabel:"Name",letterEmailLabel:"Email",signatureLabel:"Admissions Officer",footerText:"MathCloud. All rights reserved."
+letterNameLabel:"Name",letterEmailLabel:"Email",signatureLabel:"Admissions Officer",footerText:"MathCloud. All rights reserved.",s1Waiting:"",s1Checking:"",s1Found:"",s1Fail:"",s2Waiting:"",s2Checking:"",s2Found:"",s2Fail:"",s3Waiting:"",s3Checking:"",s3Found:"",s3Fail:"",s4Waiting:"",s4Checking:"",s4Found:"",s4Fail:"",s5Waiting:"",s5Checking:"",s5Found:"",s5Fail:""
 };
 
 const LABEL_GROUPS=[
@@ -193,12 +190,20 @@ function addLookup(f={key:"",label:""}){
  row.querySelector(".down").onclick=()=>{if(row.nextElementSibling)row.parentNode.insertBefore(row.nextElementSibling,row);touch()};
  $("lookupList").appendChild(row);
 }
+
+const MSG_TYPES=[["Waiting","Before checking","stepWaiting"],["Checking","While checking","stepChecking"],["Found","When confirmed","stepFound"],["Fail","When failed / action required",""]];
+function stepMsgs(n){
+ return `<details style="margin-top:8px"><summary class="small" style="cursor:pointer;font-weight:800;color:#214b9c">Processing messages for this step</summary>${MSG_TYPES.map(([t,name,g])=>`<div class="lfield"><label>${name}</label><div class="lrow"><input data-label="s${n}${t}" placeholder="${escapeHTML(g?LABEL_DEFAULTS[g]:LABEL_DEFAULTS.stepActionRequired+" / "+LABEL_DEFAULTS.stepNoInfo)}"><button type="button" class="reset" data-reset="s${n}${t}" title="Reset">↺</button></div></div>`).join("")}<p class="small">Leave empty to use the general texts under Page labels → Verification pop-up.</p></details>`;
+}
+function buildAuto(){
+ $("autoSteps").innerHTML=[1,5].map(n=>`<div class="lfield"><label>Step ${n} name</label><div class="lrow"><input data-label="step${n}" placeholder="${escapeHTML(LABEL_DEFAULTS["step"+n])}"><button type="button" class="reset" data-reset="step${n}" title="Reset">↺</button></div>${stepMsgs(n)}</div>`).join("");
+}
 const SECTIONS=[["ole","step2","O’Level information"],["subjects","step3","Subject combination"],["contact","step4","Contact information"]];
 function buildSections(){
  $("sections").innerHTML="";
  SECTIONS.forEach(([id,key,def],n)=>{
   const w=document.createElement("div");w.className="block";
-  w.innerHTML=`<div class="stepname"><span>${n+2}</span><input data-label="${key}" placeholder="${escapeHTML(LABEL_DEFAULTS[key])}" aria-label="Step name"><button type="button" class="reset" data-reset="${key}" title="Reset name">↺</button></div><div id="${id}List"></div><button type="button" class="secondary" style="margin-top:8px" id="${id}Add">+ Add item</button>`;
+  w.innerHTML=`<div class="stepname"><span>${n+2}</span><input data-label="${key}" placeholder="${escapeHTML(LABEL_DEFAULTS[key])}" aria-label="Step name"><button type="button" class="reset" data-reset="${key}" title="Reset name">↺</button></div>${stepMsgs(n+2)}<div id="${id}List"></div><button type="button" class="secondary" style="margin-top:8px" id="${id}Add">+ Add item</button>`;
   $("sections").appendChild(w);w.querySelector("#"+id+"Add").onclick=()=>{addPair(id+"List","","");touch()};
  });
 }
@@ -207,7 +212,7 @@ function loadObj(id,obj){$(id).innerHTML="";Object.entries(obj||{}).forEach(([k,
 
 function resetEditor(){
  $("editor").reset();$("lookupList").innerHTML="";$("letterDetails").innerHTML="";
- buildSections();defaults.forEach(f=>addLookup(f));
+ buildAuto();buildSections();defaults.forEach(f=>addLookup(f));
  setLabelValues({});addPair("letterDetails","","","Detail label","Detail value");
 }
 
