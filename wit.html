@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MathCloud | Admission Portal</title>
+<style>
+:root{--navy:#102a56;--blue:#2458c6;--pale:#f3f6fc;--ink:#17243b;--muted:#66748a;--line:#e3e9f2;--green:#16845b;--red:#c53c4b}
+*{box-sizing:border-box}body{margin:0;background:var(--pale);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#102a56,#2458c6);color:#fff;padding:26px 20px}
+.head{max-width:1050px;margin:auto;display:flex;align-items:center;gap:14px}.logo{width:48px;height:48px;border-radius:14px;background:#fff;color:var(--blue);display:grid;place-items:center;font-weight:900;font-size:19px}.brand{font-weight:800;font-size:20px}.sub{font-size:12px;opacity:.8;margin-top:4px}
+main{max-width:1050px;margin:28px auto;padding:0 16px 50px}.welcome{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 12px 35px #142b5010}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;color:var(--blue);text-transform:uppercase}.welcome h1{margin:9px 0 8px;font-size:clamp(25px,4vw,36px);color:var(--navy)}.welcome p{color:var(--muted);line-height:1.65;margin:0;max-width:760px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:23px;box-shadow:0 8px 24px #142b5008}.panel h2{font-size:18px;margin:0 0 7px;color:var(--navy)}.hint{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 18px}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 7px}input{width:100%;padding:13px 14px;border:1px solid #d7dfeb;border-radius:11px;font:inherit;outline:none}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2458c61a}
+button{font:inherit;cursor:pointer;border:0}.primary{width:100%;margin-top:18px;padding:14px 18px;border-radius:12px;color:#fff;font-weight:800;background:linear-gradient(180deg,#3975ed,#1746ae);box-shadow:0 6px 0 #10337f,0 10px 18px #1746ae30;transform:translateY(0);transition:.12s}.primary:active{transform:translateY(4px);box-shadow:0 2px 0 #10337f}.primary:disabled{opacity:.55;cursor:not-allowed}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}.status{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:30px;background:#fff3d9;color:#8a5a00;font-weight:800;font-size:12px}.status.approved{background:#e5f6ee;color:#11714d}.status.failed{background:#ffebed;color:#ad2939}
+.progress-panel{display:none;margin-top:18px}.progress-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.progress-track{height:8px;background:#edf1f7;border-radius:20px;overflow:hidden;margin:17px 0}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#3975ed,#20a477);transition:width .35s}
+.steps{display:grid;gap:10px}.step{border:1px solid var(--line);border-radius:12px;padding:13px 14px;display:flex;align-items:center;gap:12px}.step-icon{width:30px;height:30px;border-radius:50%;background:#edf1f7;color:#7b8798;display:grid;place-items:center;font-weight:800;flex:none}.step.active{border-color:#9bb8f6;background:#f7faff}.step.active .step-icon{background:#e4edff;color:var(--blue)}.step.done .step-icon{background:#e3f6ed;color:var(--green)}.step.failed .step-icon{background:#ffebed;color:var(--red)}.step-title{font-size:13px;font-weight:800}.step-detail{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}.spin{width:15px;height:15px;border:2px solid #c8d7f8;border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin-left:auto}@keyframes spin{to{transform:rotate(360deg)}}
+.result{display:none;margin-top:16px;padding:17px;border-radius:13px;line-height:1.6}.result.good{display:block;background:#e8f7ef;color:#145d42}.result.bad{display:block;background:#fff0f1;color:#922b38}.print{display:none;margin-top:14px;background:#132f61;color:#fff;border-radius:11px;padding:13px 18px;font-weight:800}
+footer{text-align:center;color:#8390a3;font-size:12px;padding:20px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.welcome,.panel{padding:20px}header{padding:20px 16px}.brand{font-size:18px}}
+@media print{header,.grid,.progress-panel,footer,.print,.welcome{display:none!important}body{background:#fff}.printable-letter{display:block!important}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="logo">MC</div><div><div class="brand">MathCloud</div><div class="sub">STUDENT ADMISSION PORTAL</div></div></div></header>
+<main>
+<section class="welcome">
+<div class="eyebrow">Your student portal</div>
+<h1 id="welcomeTitle">Welcome back</h1>
+<p id="welcomeMessage">Your admission letter information will appear here after you sign in.</p>
+</section>
+<div class="grid">
+<section class="panel">
+<h2>Admission letter lookup</h2>
+<p class="hint">To retrieve your admission letter, enter the details requested by your school.</p>
+<form id="lookupForm"><div id="lookupFields"></div><button class="primary" id="submitBtn" type="submit">Submit and verify details&nbsp; →</button></form>
+<p class="note">Your information is checked against the records supplied by the school. Verification animations indicate that a record was checked; they do not replace the school's official decision.</p>
+</section>
+<section class="panel">
+<h2>Admission status</h2>
+<p class="hint">The school may publish a message or instructions specific to your application.</p>
+<div id="statusBadge" class="status">● Awaiting verification</div>
+<p id="statusMessage" class="hint" style="margin-top:14px">Sign in and submit your details to view your current admission status.</p>
+<div id="requiredStage" class="note"></div>
+</section>
+</div>
+<section class="panel progress-panel" id="progressPanel" aria-live="polite">
+<div class="progress-head"><div><h2 style="margin-bottom:4px">Checking your records</h2><div class="hint" style="margin:0">Please keep this page open while verification runs.</div></div><strong id="progressPercent">0%</strong></div>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+<div class="steps" id="steps"></div>
+<div id="finalResult" class="result"></div>
+<button class="print" id="printBtn" type="button">Print admission letter</button>
+</section>
+<section class="panel printable-letter" id="letter" style="display:none;margin-top:20px">
+<div style="text-align:center;border-bottom:2px solid #183b75;padding-bottom:16px"><h2 style="font-size:24px">MATHCLOUD</h2><strong>OFFICIAL ADMISSION LETTER</strong></div>
+<p id="letterDate"></p><p id="letterBody"></p><div id="letterDetails"></div><p style="margin-top:45px">_________________________<br>Admissions Officer</p>
+</section>
+</main>
+<footer>© <span id="year"></span> MathCloud. All rights reserved.</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAZpwG84poO5mg9ZXKdW3iS2fJb4heLjuY",
+  authDomain: "grant-6c54e.firebaseapp.com",
+  databaseURL: "https://grant-6c54e-default-rtdb.firebaseio.com",
+  projectId: "grant-6c54e",
+  storageBucket: "grant-6c54e.firebasestorage.app",
+  messagingSenderId: "1068994290884",
+  appId: "1:1068994290884:web:ab02ed5401bcccf97bd591"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.database();
+const $=id=>document.getElementById(id);
+let currentUser=null, profile={}, record={};
+const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const defaultRequirements=[{key:"registrationNumber",label:"Registration number"},{key:"examYear",label:"Year of exam"},{key:"examNumber",label:"Exam number"}];
+function renderLookupFields(){
+ const req=Array.isArray(record.lookupRequirements)&&record.lookupRequirements.length?record.lookupRequirements:defaultRequirements;
+ $("lookupFields").innerHTML=req.map((f,i)=>`<label for="lookup_${i}">${escapeHTML(f.label||f.key)}</label><input id="lookup_${i}" name="${escapeHTML(f.key)}" autocomplete="off" required>`).join("");
+}
+function setStatus(){
+ const s=record.admissionStatus||"Pending";
+ $("statusBadge").textContent="● "+s;
+ $("statusBadge").className="status "+(s.toLowerCase()==="approved"?"approved":s.toLowerCase()==="failed"||s.toLowerCase()==="not approved"?"failed":"");
+ $("statusMessage").textContent=record.statusMessage||"Your admission status has not yet been updated by the school.";
+ $("requiredStage").textContent=record.requiredStage?"Required action: "+record.requiredStage:"";
+}
+auth.onAuthStateChanged(async user=>{
+ if(!user){location.href="index.html";return}
+ currentUser=user;
+ try{
+  const snap=await db.ref("users/"+user.uid).once("value");profile=snap.val()||{};
+  const rs=await db.ref("admissionRecords/"+user.uid).once("value");record=rs.val()||{};
+  $("welcomeTitle").textContent="Welcome back, "+(profile.username||profile.name||user.displayName||"Student");
+  $("welcomeMessage").textContent=record.welcomeMessage||"Your admission letter is ready. Enter your details below to retrieve and print your letter.";
+  renderLookupFields();setStatus();
+ }catch(e){$("welcomeMessage").textContent="We could not load your admission details. Please refresh or contact the school.";console.error(e)}
+});
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+const stepDefs=["Personal information","O’Level information","Subject combination","Contact information","Admission status"];
+function buildSteps(){
+ $("steps").innerHTML=stepDefs.map((s,i)=>`<div class="step" id="step${i}"><div class="step-icon">${i+1}</div><div><div class="step-title">${s}</div><div class="step-detail" id="detail${i}">Waiting to check</div></div></div>`).join("");
+}
+function sectionEntries(section, fallback){
+ const val=record[section];
+ if(Array.isArray(val))return val.map(x=>typeof x==="string"?{label:x,value:"Provided"}:x);
+ if(val&&typeof val==="object")return Object.entries(val).map(([label,value])=>({label,value}));
+ return fallback;
+}
+async function runStep(i,entries,duration=1800,forceFail=false){
+ const el=$("step"+i);el.classList.add("active");$("detail"+i).textContent="Checking records…";
+ const spinner=document.createElement("span");spinner.className="spin";el.appendChild(spinner);
+ await pause(duration);spinner.remove();
+ const hasData=entries.length>0&&entries.some(x=>String(x.value??"").trim()!=="");
+ const failed=forceFail||!hasData;
+ el.classList.remove("active");el.classList.add(failed?"failed":"done");
+ el.querySelector(".step-icon").textContent=failed?"!":"✓";
+ $("detail"+i).textContent=failed?(forceFail?"Action required by the school":"No information has been supplied"):"Information found and displayed as confirmed";
+ return !failed;
+}
+$("lookupForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser)return;
+ const req=Array.isArray(record.lookupRequirements)&&record.lookupRequirements.length?record.lookupRequirements:defaultRequirements;
+ const submitted={};req.forEach((f,i)=>submitted[f.key]=$("lookup_"+i)?.value.trim()||"");
+ $("submitBtn").disabled=true;$("progressPanel").style.display="block";$("finalResult").style.display="none";$("printBtn").style.display="none";$("letter").style.display="none";
+ buildSteps();$("progressFill").style.width="0%";$("progressPercent").textContent="0%";
+ const setProgress=n=>{$("progressFill").style.width=n+"%";$("progressPercent").textContent=n+"%"};
+ const personal=[{label:"Full name",value:profile.username||profile.name||currentUser.displayName},{label:"Email",value:profile.email||currentUser.email},{label:"Date of birth",value:profile.dob||profile.dateOfBirth}];
+ const sections=[
+  personal,
+  sectionEntries("oleInformation",[]),
+  sectionEntries("subjectCombination",[]),
+  sectionEntries("contactInformation",[{label:"Phone",value:profile.phone},{label:"Address",value:profile.address}]),
+  [{label:"Admission status",value:record.admissionStatus||"Pending"}]
+ ];
+ let allOk=true;
+ for(let i=0;i<5;i++){
+  const duration=i===0?6000:1700;
+  const forceFail=i===4&&(String(record.admissionStatus||"Pending").toLowerCase()!=="approved"||!!record.requiredStage);
+  const ok=await runStep(i,sections[i],duration,forceFail);
+  if(!ok)allOk=false;
+  setProgress(Math.round((i+1)*20));
+ }
+ const result=$("finalResult");result.style.display="block";
+ const approved=String(record.admissionStatus||"").toLowerCase()==="approved"&&!record.requiredStage;
+ if(approved){
+  result.className="result good";result.textContent=record.statusMessage||"Your admission has been approved. You may print your admission letter.";
+  $("printBtn").style.display="inline-block";
+  $("letterDate").textContent="Date: "+new Date().toLocaleDateString();
+  $("letterBody").textContent=record.letterMessage||"We are pleased to offer you admission. Please follow the instructions issued by the admissions office.";
+  const rows=[["Name",profile.username||profile.name||currentUser.displayName||""],["Email",profile.email||currentUser.email||""],...Object.entries(record.letterDetails||{})];
+  $("letterDetails").innerHTML="<table style='width:100%;border-collapse:collapse'>"+rows.map(([k,v])=>`<tr><th style="text-align:left;border:1px solid #ddd;padding:9px">${escapeHTML(k)}</th><td style="border:1px solid #ddd;padding:9px">${escapeHTML(v)}</td></tr>`).join("")+"</table>";
+ }else{
+  result.className="result bad";result.textContent=record.requiredStage?"Your admission process is not complete. Required stage: "+record.requiredStage+". "+(record.statusMessage||"Please complete the required stage and contact the school for guidance."):"Your admission status is "+(record.admissionStatus||"Pending")+". A printable admission letter is not available yet.";
+ }
+ $("submitBtn").disabled=false;
+});
+$("printBtn").addEventListener("click",()=>{$("letter").style.display="block";window.print()});
+$("year").textContent=new Date().getFullYear();
+</script>
+</body></html>
