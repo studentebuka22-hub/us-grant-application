@@ -148,10 +148,11 @@ resultNotReady:"Your admission status is {status}. A printable admission letter 
 closeBtn:"Close report",printBtn:"Print admission letter",
 letterSchool:"MATHCLOUD",letterHeading:"OFFICIAL ADMISSION LETTER",letterDateLabel:"Date:",
 letterDefaultBody:"We are pleased to offer you admission. Please follow the instructions issued by the admissions office.",
-letterNameLabel:"Name",letterEmailLabel:"Email",signatureLabel:"Admissions Officer",footerText:"MathCloud. All rights reserved."
+letterNameLabel:"Name",letterEmailLabel:"Email",signatureLabel:"Admissions Officer",footerText:"MathCloud. All rights reserved.",s1Waiting:"",s1Checking:"",s1Found:"",s1Fail:"",s2Waiting:"",s2Checking:"",s2Found:"",s2Fail:"",s3Waiting:"",s3Checking:"",s3Found:"",s3Fail:"",s4Waiting:"",s4Checking:"",s4Found:"",s4Fail:"",s5Waiting:"",s5Checking:"",s5Found:"",s5Fail:""
 };
 
 const L=k=>{const v=record&&record.labels&&record.labels[k];return (typeof v==="string"&&v.trim())?v:LABEL_DEFAULTS[k]};
+const SL=(n,t)=>L("s"+n+t)||L("step"+t);
 const fmt=(t,vars)=>t.replace(/\{(\w+)\}/g,(m,k)=>vars[k]??"");
 function applyLabels(){document.querySelectorAll("[data-l]").forEach(el=>{el.textContent=L(el.dataset.l)});}
 const statusKeys={"pending":"statusPending","approved":"statusApproved","failed":"statusFailed","under review":"statusUnderReview"};
@@ -192,7 +193,7 @@ auth.onAuthStateChanged(async user=>{
 });
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 function buildSteps(){
- $("steps").innerHTML=[1,2,3,4,5].map((n,i)=>`<div class="step" id="step${i}"><div class="step-icon">${n}</div><div><div class="step-title">${escapeHTML(L("step"+n))}</div><div class="step-detail" id="detail${i}">${escapeHTML(L("stepWaiting"))}</div></div></div>`).join("");
+ $("steps").innerHTML=[1,2,3,4,5].map((n,i)=>`<div class="step" id="step${i}"><div class="step-icon">${n}</div><div><div class="step-title">${escapeHTML(L("step"+n))}</div><div class="step-detail" id="detail${i}">${escapeHTML(SL(n,"Waiting"))}</div></div></div>`).join("");
 }
 function sectionEntries(section, fallback){
  const val=record[section];
@@ -201,14 +202,14 @@ function sectionEntries(section, fallback){
  return fallback;
 }
 async function runStep(i,entries,duration=1800,forceFail=false,forceConfirm=false){
- const el=$("step"+i);el.classList.add("active");$("detail"+i).textContent=L("stepChecking");
+ const el=$("step"+i);el.classList.add("active");$("detail"+i).textContent=SL(i+1,"Checking");
  const spinner=document.createElement("span");spinner.className="spin";el.appendChild(spinner);
  await pause(duration);spinner.remove();
  const hasData=entries.length>0&&entries.some(x=>String(x.value??"").trim()!=="");
  const failed=forceFail||(!forceConfirm&&!hasData);
  el.classList.remove("active");el.classList.add(failed?"failed":"done");
  el.querySelector(".step-icon").textContent=failed?"!":"✓";
- $("detail"+i).textContent=failed?(forceFail?L("stepActionRequired"):L("stepNoInfo")):L("stepFound");
+ $("detail"+i).textContent=failed?(L("s"+(i+1)+"Fail")||(forceFail?L("stepActionRequired"):L("stepNoInfo"))):SL(i+1,"Found");
  return !failed;
 }
 $("lookupForm").addEventListener("submit",async e=>{
