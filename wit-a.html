@@ -6,58 +6,119 @@
 <style>
 :root{--navy:#102a56;--blue:#2458c6;--bg:#f3f6fc;--ink:#17243b;--muted:#68758a;--line:#e1e8f2;--green:#16845b;--red:#c53c4b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
-header{background:linear-gradient(120deg,#102a56,#2458c6);color:white;padding:23px 18px}.head{max-width:1150px;margin:auto;display:flex;align-items:center;gap:13px}.logo{width:45px;height:45px;border-radius:13px;background:white;color:var(--blue);display:grid;place-items:center;font-weight:900}.brand{font-weight:800;font-size:20px}.sub{font-size:12px;opacity:.8;margin-top:3px}
-main{max-width:1150px;margin:25px auto;padding:0 16px 50px}.intro{margin-bottom:18px}.intro h1{margin:0 0 6px;color:var(--navy);font-size:27px}.intro p{margin:0;color:var(--muted);line-height:1.5}.layout{display:grid;grid-template-columns:310px 1fr;gap:18px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:21px;box-shadow:0 8px 24px #142b5008}.panel h2{font-size:17px;color:var(--navy);margin:0 0 7px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 15px}
-label{display:block;font-size:12px;font-weight:800;margin:13px 0 6px}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d7dfeb;border-radius:10px;font:inherit;background:white;color:var(--ink)}textarea{min-height:78px;resize:vertical}input:focus,select:focus,textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px #2458c61a}
-button{border:0;border-radius:10px;padding:12px 15px;font-weight:800;cursor:pointer}.primary{background:linear-gradient(180deg,#3975ed,#1746ae);color:#fff;box-shadow:0 4px 0 #10337f}.secondary{background:#edf2fc;color:#214b9c}.danger{background:#fff0f1;color:#a42d3b}.save{margin-top:17px;width:100%}.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.section{border-top:1px solid var(--line);margin-top:20px;padding-top:17px}.section-title{font-weight:800;color:#29436c;font-size:13px}.entry{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:8px}.entry button{padding:10px}.small{font-size:11px;color:var(--muted);line-height:1.5}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.message{display:none;padding:12px;border-radius:10px;margin-top:12px;font-size:13px}.message.ok{display:block;background:#e7f6ee;color:#146a49}.message.err{display:block;background:#fff0f1;color:#a42d3b}.user-meta{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
-@media(max-width:800px){.layout{grid-template-columns:1fr}.field-row{grid-template-columns:1fr}.entry{grid-template-columns:1fr 1fr}.entry button{grid-column:1/-1}.panel{padding:17px}}
+header{background:linear-gradient(120deg,#102a56,#2458c6);color:white;padding:20px 18px}.head{max-width:1200px;margin:auto;display:flex;align-items:center;gap:13px}.logo{width:45px;height:45px;border-radius:13px;background:white;color:var(--blue);display:grid;place-items:center;font-weight:900}.brand{font-weight:800;font-size:20px}.sub{font-size:12px;opacity:.8;margin-top:3px}
+main{max-width:1200px;margin:22px auto;padding:0 16px 90px}.intro h1{margin:0 0 6px;color:var(--navy);font-size:26px}.intro p{margin:0 0 18px;color:var(--muted);line-height:1.5}
+.layout{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:0 8px 24px #142b5008}.panel h2{font-size:17px;color:var(--navy);margin:0 0 6px}
+.side{position:sticky;top:12px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 12px}
+label{display:block;font-size:12px;font-weight:800;margin:12px 0 5px;color:#29436c}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #d7dfeb;border-radius:10px;font:inherit;font-size:14px;background:white;color:var(--ink)}textarea{min-height:74px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px #2458c61a}
+button{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.primary{background:linear-gradient(180deg,#3975ed,#1746ae);color:#fff;box-shadow:0 3px 0 #10337f}.secondary{background:#edf2fc;color:#214b9c}.danger{background:#fff0f1;color:#a42d3b}.ghost{background:transparent;color:#214b9c;padding:6px 8px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.small{font-size:11px;color:var(--muted);line-height:1.5}.user-meta{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5;word-break:break-word}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:-4px 0 16px;padding-bottom:12px}
+.tab{background:#f1f4fa;color:#47587a}.tab.active{background:var(--navy);color:#fff}
+.pane{display:none}.pane.active{display:block}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:14px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.block{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px;background:#fbfcff}
+.block h3{margin:0 0 3px;font-size:14px;color:var(--navy)}.block .small{margin:0 0 6px}
+.lfield{margin-top:10px}.lfield label{margin:0 0 4px;display:flex;align-items:center;gap:6px}
+.lfield.custom label::after{content:"edited";font-size:10px;font-weight:800;color:#16845b;background:#e5f6ee;padding:2px 7px;border-radius:20px}
+.lrow{display:flex;gap:6px;align-items:flex-start}.lrow input,.lrow textarea{flex:1}
+.reset{background:#f1f4fa;color:#47587a;padding:9px 11px}
+.entry{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-top:8px}
+.entry.lk{grid-template-columns:1fr 1fr auto auto auto}
+.entry button{padding:9px 11px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.toolbar input{flex:1;min-width:160px}.toolbar select{flex:1;min-width:160px}
+.stepname{display:flex;gap:8px;align-items:center;margin-bottom:10px}.stepname span{background:var(--navy);color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:11px 16px;z-index:20;box-shadow:0 -6px 20px #142b5010}
+.savebar .in{max-width:1200px;margin:auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+#saveState{font-size:13px;font-weight:700;color:var(--muted)}#saveState.ok{color:var(--green)}#saveState.err{color:var(--red)}#saveState.dirty{color:#a66a05}
+.switch{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;margin:0;color:var(--ink)}.switch input{width:auto}
+code{background:#eef2fa;padding:1px 5px;border-radius:5px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.side{position:static}.field-row{grid-template-columns:1fr}.entry,.entry.lk{grid-template-columns:1fr 1fr}.entry button{grid-column:auto}.panel{padding:16px}}
 </style>
 </head>
 <body>
 <header><div class="head"><div class="logo">MC</div><div><div class="brand">MathCloud</div><div class="sub">ADMISSION MANAGEMENT</div></div></div></header>
 <main>
-<div class="intro"><h1>Admission administration</h1><p>Choose a registered user, update their admission information, and publish the requirements shown on their admission portal.</p></div>
-<div id="accessError" class="panel" style="display:none;color:#a42d3b"></div>
-<div class="layout" id="adminApp" style="display:none">
-<aside class="panel">
-<h2>Find a student</h2><p class="hint">Select a user account from the database.</p>
-<label for="userSelect">Available users</label><select id="userSelect"><option value="">Loading users…</option></select>
+<div class="intro"><h1>Admission administration</h1><p>Pick a student, then edit their content <b>and every label on their portal</b>. With live sync on, changes appear on the student's page instantly.</p></div>
+<div id="accessError" class="panel" style="display:none;color:#a42d3b;margin-bottom:14px"></div>
+<div class="layout">
+<aside class="panel side">
+<h2>1. Choose a student</h2>
+<input id="userSearch" type="search" placeholder="Search name or email…">
+<label for="userSelect">Registered users</label><select id="userSelect"><option value="">Loading users…</option></select>
 <div id="userMeta" class="user-meta"></div>
-<div class="section"><button class="secondary" id="reloadUsers" type="button">Refresh user list</button></div>
-<p class="small">Only users with a valid account under the configured Firebase project's <code>users</code> node are listed.</p>
+<div style="margin-top:14px"><button class="secondary" id="reloadUsers" type="button">↻ Refresh user list</button></div>
 </aside>
 <section class="panel">
-<h2>Edit selected student's admission page</h2><p class="hint">Changes are saved to <code>admissionRecords/{uid}</code>. Leave optional information blank if it does not apply.</p>
-<form id="editor">
+<div id="emptyState" class="empty">👈 Select a student to start editing their admission portal.</div>
+<form id="editor" style="display:none">
+<fieldset id="editorSet" disabled>
+<div class="tabs" role="tablist">
+<button type="button" class="tab active" data-tab="content">📝 Content &amp; status</button>
+<button type="button" class="tab" data-tab="labels">🏷️ Page labels</button>
+<button type="button" class="tab" data-tab="verify">✅ Verification</button>
+<button type="button" class="tab" data-tab="letter">📄 Letter</button>
+</div>
+
+<div class="pane active" id="pane-content">
 <label for="welcomeMessage">Welcome / announcement message</label><textarea id="welcomeMessage" placeholder="Your admission letter is ready..."></textarea>
 <div class="field-row">
-<div><label for="admissionStatus">Admission status</label><select id="admissionStatus"><option>Pending</option><option>Approved</option><option>Failed</option><option>Under Review</option></select></div>
-<div><label for="requiredStage">Required stage / outstanding action</label><input id="requiredStage" placeholder="e.g. Upload O’Level result (leave blank if none)"></div>
+<div><label for="admissionStatus">Admission status</label><select id="admissionStatus"><option>Pending</option><option>Approved</option><option>Failed</option><option>Under Review</option></select>
+<p class="small">The wording shown to the student can be changed in <b>Page labels → Status panel</b>.</p></div>
+<div><label for="requiredStage">Outstanding action (blank if none)</label><input id="requiredStage" placeholder="e.g. Upload O’Level result"></div>
 </div>
 <label for="statusMessage">Status message / instructions</label><textarea id="statusMessage" placeholder="Explain the current status or next action"></textarea>
-<div class="section">
-<div class="section-title">Lookup form requirements</div><p class="small">Default fields are Registration number, Year of exam, and Exam number. Add, rename, or remove fields for this student.</p>
+<div class="block" style="margin-top:18px">
+<h3>Lookup form fields</h3><p class="small">The fields the student must fill in. Rename, reorder, add or remove. The database key is created automatically from the label if you leave it empty.</p>
 <div id="lookupList"></div><button type="button" class="secondary" id="addLookup" style="margin-top:10px">+ Add lookup field</button>
 </div>
-<div class="section">
-<div class="section-title">Verification sections</div><p class="small">Add any label and value required for this student. The student page displays these entries during its checking animation.</p>
+</div>
+
+<div class="pane" id="pane-labels">
+<p class="hint">Every piece of text on this student's portal can be changed here. Leave a box empty to use the default (shown in grey). Use <code>{stage}</code>, <code>{message}</code>, <code>{status}</code> where indicated.</p>
+<div class="toolbar">
+<input id="labelSearch" type="search" placeholder="🔍 Find a label…">
+<select id="copyFrom"><option value="">Copy labels from…</option></select>
+<button type="button" class="secondary" id="copyBtn">Copy</button>
+<button type="button" class="danger" id="resetAll">Reset all</button>
+</div>
+<div id="labelGroups"></div>
+</div>
+
+<div class="pane" id="pane-verify">
+<p class="hint">Rename each verification step and fill in the entries shown during the checking animation.</p>
+<div class="block"><h3>Automatic steps</h3><p class="small">Filled from the student's account.</p>
+<div class="lfield"><label>Step 1 name</label><div class="lrow"><input data-label="step1"><button type="button" class="reset" data-reset="step1" title="Reset">↺</button></div></div>
+<div class="lfield"><label>Step 5 name</label><div class="lrow"><input data-label="step5"><button type="button" class="reset" data-reset="step5" title="Reset">↺</button></div></div>
+</div>
 <div id="sections"></div>
 </div>
-<div class="section">
-<div class="section-title">Printable admission letter</div>
+
+<div class="pane" id="pane-letter">
 <label for="letterMessage">Letter message</label><textarea id="letterMessage" placeholder="We are pleased to offer you admission..."></textarea>
-<div id="letterDetails"></div><button type="button" class="secondary" id="addLetterDetail" style="margin-top:10px">+ Add letter detail</button>
+<div class="block" style="margin-top:16px"><h3>Letter details table</h3><p class="small">Rows shown under the letter message (e.g. Programme, Session, Matric number).</p>
+<div id="letterDetails"></div><button type="button" class="secondary" id="addLetterDetail" style="margin-top:10px">+ Add letter detail</button></div>
+<p class="small">Letter headings, date label and signature text are in <b>Page labels → Admission letter &amp; footer</b>.</p>
 </div>
-<button class="primary save" type="submit" id="saveBtn">Save admission information</button>
-<div id="saveMessage" class="message"></div>
+</fieldset>
 </form>
 </section>
 </div>
 </main>
+<div class="savebar"><div class="in">
+<div id="saveState">Select a student to begin</div>
+<div style="display:flex;gap:12px;align-items:center"><label class="switch"><input type="checkbox" id="autoSave" checked> Live sync (auto-save)</label><button class="primary" type="button" id="saveBtn" disabled>Save now</button></div>
+</div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-
 const firebaseConfig = {
   apiKey: "AIzaSyAZpwG84poO5mg9ZXKdW3iS2fJb4heLjuY",
   authDomain: "grant-6c54e.firebaseapp.com",
@@ -67,93 +128,175 @@ const firebaseConfig = {
   messagingSenderId: "1068994290884",
   appId: "1:1068994290884:web:ab02ed5401bcccf97bd591"
 };
+const LABEL_DEFAULTS={
+brandName:"MathCloud",brandSub:"STUDENT ADMISSION PORTAL",eyebrow:"Your student portal",welcomeGreeting:"Welcome back",
+lookupTitle:"Admission letter lookup",lookupHint:"To retrieve your admission letter, enter the details requested by your school.",submitBtn:"Submit and verify details\u00a0 →",
+lookupNote:"Your information is checked against the records supplied by the school. Verification animations indicate that a record was checked; they do not replace the school's official decision.",
+statusTitle:"Admission status",statusHint:"The school may publish a message or instructions specific to your application.",statusAwaiting:"Awaiting verification",
+statusDefaultMessage:"Your admission status has not yet been updated by the school.",requiredActionPrefix:"Required action:",
+statusPending:"Pending",statusApproved:"Approved",statusFailed:"Failed",statusUnderReview:"Under Review",
+processingKicker:"MATHCLOUD RECORDS CHECK",processingTitle:"Checking your records",processingSubtitle:"Please keep this window open while we review each section of your admission record.",
+processingFootnote:"This automated report displays the information provided by the school.",
+step1:"Personal information",step2:"O’Level information",step3:"Subject combination",step4:"Contact information",step5:"Admission status",
+stepWaiting:"Waiting to check",stepChecking:"Checking records…",stepFound:"Information found and displayed as confirmed",stepActionRequired:"Action required by the school",stepNoInfo:"No information has been supplied",
+reportKicker:"MATHCLOUD VERIFICATION REPORT",reportChip:"5 sections reviewed",reportTitleApproved:"Admission approved",reportTitleFailed:"Action required",reportTitleDefault:"Verification complete",
+resultApproved:"Your admission has been approved. You may print your admission letter.",
+resultIncomplete:"Your admission process is not complete. Required stage: {stage}. {message}",
+resultIncompleteFallback:"Please complete the required stage and contact the school for guidance.",
+resultNotReady:"Your admission status is {status}. A printable admission letter is not available yet.",
+closeBtn:"Close report",printBtn:"Print admission letter",
+letterSchool:"MATHCLOUD",letterHeading:"OFFICIAL ADMISSION LETTER",letterDateLabel:"Date:",
+letterDefaultBody:"We are pleased to offer you admission. Please follow the instructions issued by the admissions office.",
+letterNameLabel:"Name",letterEmailLabel:"Email",signatureLabel:"Admissions Officer",footerText:"MathCloud. All rights reserved."
+};
 
+const LABEL_GROUPS=[
+{title:"Header & welcome",fields:[["brandName","Brand name (top bar)"],["brandSub","Portal subtitle"],["eyebrow","Small heading above the welcome"],["welcomeGreeting","Greeting before the student's name"]]},
+{title:"Lookup form",fields:[["lookupTitle","Panel title"],["lookupHint","Panel description",1],["submitBtn","Submit button text"],["lookupNote","Note under the form",1]]},
+{title:"Status panel",fields:[["statusTitle","Panel title"],["statusHint","Panel description",1],["statusAwaiting","Badge before checking"],["statusDefaultMessage","Message when none is set",1],["requiredActionPrefix","“Required action” prefix"],["statusPending","Name for status: Pending"],["statusApproved","Name for status: Approved"],["statusFailed","Name for status: Failed"],["statusUnderReview","Name for status: Under Review"]]},
+{title:"Verification pop-up",fields:[["processingKicker","Small heading"],["processingTitle","Title"],["processingSubtitle","Description",1],["processingFootnote","Footnote",1],["stepWaiting","Step text: waiting"],["stepChecking","Step text: checking"],["stepFound","Step text: confirmed"],["stepActionRequired","Step text: action required"],["stepNoInfo","Step text: no information"]]},
+{title:"Verification report",fields:[["reportKicker","Small heading"],["reportChip","Sections-reviewed chip"],["reportTitleApproved","Title when approved"],["reportTitleFailed","Title when failed"],["reportTitleDefault","Title otherwise"],["resultApproved","Approved message (used if no status message)",1],["resultIncomplete","Incomplete message — can use {stage} and {message}",1],["resultIncompleteFallback","Fallback for {message}",1],["resultNotReady","Not-ready message — can use {status}",1],["closeBtn","Close button"],["printBtn","Print button"]]},
+{title:"Admission letter & footer",fields:[["letterSchool","School name on letter"],["letterHeading","Letter heading"],["letterDateLabel","Date label"],["letterDefaultBody","Default letter body (if none written)",1],["letterNameLabel","“Name” row label"],["letterEmailLabel","“Email” row label"],["signatureLabel","Signature caption"],["footerText","Footer text"]]}
+];
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database(),$=id=>document.getElementById(id);
-let selectedUid="", users={};
+let selectedUid="",users={},dirty=false,timer=null,saving=false;
 const defaults=[{key:"registrationNumber",label:"Registration number"},{key:"examYear",label:"Year of exam"},{key:"examNumber",label:"Exam number"}];
 const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeKey=s=>String(s).replace(/[.$#\[\]\/]/g," ").trim();
+const slug=s=>{const w=String(s).toLowerCase().replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(Boolean);return w.map((x,i)=>i?x[0].toUpperCase()+x.slice(1):x).join("")};
+const state=(msg,cls="")=>{$("saveState").textContent=msg;$("saveState").className=cls};
 function showError(msg){$("accessError").style.display="block";$("accessError").textContent=msg}
-function addPair(container,key="",value="",placeholderA="Label",placeholderB="Value"){
+
+/* ---------- Labels UI ---------- */
+function renderLabelGroups(){
+ $("labelGroups").innerHTML=LABEL_GROUPS.map(g=>`<div class="block lgroup"><h3>${g.title}</h3>${g.fields.map(([k,name,multi])=>`<div class="lfield" data-k="${k}" data-name="${escapeHTML((name+" "+k+" "+LABEL_DEFAULTS[k]).toLowerCase())}"><label>${escapeHTML(name)}</label><div class="lrow">${multi?`<textarea data-label="${k}" rows="2" placeholder="${escapeHTML(LABEL_DEFAULTS[k])}"></textarea>`:`<input data-label="${k}" placeholder="${escapeHTML(LABEL_DEFAULTS[k])}">`}<button type="button" class="reset" data-reset="${k}" title="Reset to default">↺</button></div></div>`).join("")}</div>`).join("");
+}
+function markCustom(){document.querySelectorAll(".lfield").forEach(f=>{const i=f.querySelector("[data-label]");f.classList.toggle("custom",!!i&&i.value.trim()!==""&&i.value.trim()!==LABEL_DEFAULTS[i.dataset.label])})}
+function setLabelValues(obj){document.querySelectorAll("[data-label]").forEach(i=>i.value=(obj&&obj[i.dataset.label])||"");markCustom()}
+function filterLabels(){
+ const q=$("labelSearch").value.trim().toLowerCase();
+ document.querySelectorAll("#labelGroups .lgroup").forEach(g=>{let any=false;g.querySelectorAll(".lfield").forEach(f=>{const i=f.querySelector("[data-label]");const hit=!q||f.dataset.name.includes(q)||i.value.toLowerCase().includes(q);f.style.display=hit?"":"none";if(hit)any=true});g.style.display=any?"":"none"});
+}
+
+/* ---------- Row helpers ---------- */
+function addPair(container,key="",value="",pa="Label",pb="Value"){
  const row=document.createElement("div");row.className="entry";
- row.innerHTML=`<div><label>${placeholderA}</label><input class="pair-key" value="${escapeHTML(key)}" placeholder="${placeholderA}"></div><div><label>${placeholderB}</label><input class="pair-value" value="${escapeHTML(value)}" placeholder="${placeholderB}"></div><button type="button" class="danger remove">Remove</button>`;
- row.querySelector(".remove").onclick=()=>row.remove();$(container).appendChild(row);
+ row.innerHTML=`<input class="pair-key" value="${escapeHTML(key)}" placeholder="${pa}" aria-label="${pa}"><input class="pair-value" value="${escapeHTML(value)}" placeholder="${pb}" aria-label="${pb}"><button type="button" class="danger remove">✕</button>`;
+ row.querySelector(".remove").onclick=()=>{row.remove();touch()};$(container).appendChild(row);
 }
-function addLookup(f={key:"",label:""}){addPair("lookupList",f.label||"",f.key||"","Field label","Database key")}
-function addSection(id,title,entries){
- const wrap=document.createElement("div");wrap.className="section";
- wrap.innerHTML=`<div class="section-title">${title}</div><div id="${id}List"></div><button type="button" class="secondary" style="margin-top:8px" id="${id}Add">+ Add ${title.toLowerCase()} item</button>`;
- $("sections").appendChild(wrap);
- (entries||[]).forEach(x=>addPair(id+"List",x.label||"",x.value||""));
- wrap.querySelector("button").onclick=()=>addPair(id+"List","","");
+function addLookup(f={key:"",label:""}){
+ const row=document.createElement("div");row.className="entry lk";
+ row.innerHTML=`<input class="lk-label" value="${escapeHTML(f.label||"")}" placeholder="Label shown to student" aria-label="Field label"><input class="lk-key" value="${escapeHTML(f.key||"")}" placeholder="Database key (auto)" aria-label="Database key"><button type="button" class="secondary up" title="Move up">↑</button><button type="button" class="secondary down" title="Move down">↓</button><button type="button" class="danger remove">✕</button>`;
+ row.querySelector(".remove").onclick=()=>{row.remove();touch()};
+ row.querySelector(".up").onclick=()=>{if(row.previousElementSibling)row.parentNode.insertBefore(row,row.previousElementSibling);touch()};
+ row.querySelector(".down").onclick=()=>{if(row.nextElementSibling)row.parentNode.insertBefore(row.nextElementSibling,row);touch()};
+ $("lookupList").appendChild(row);
 }
-function readPairs(id){return [...$(id).querySelectorAll(".entry")].map(r=>({label:r.querySelector(".pair-key").value.trim(),value:r.querySelector(".pair-value").value.trim()})).filter(x=>x.label||x.value)}
-function pairsToObject(id){const o={};readPairs(id).forEach(x=>{if(x.label)o[x.label]=x.value});return o}
+const SECTIONS=[["ole","step2","O’Level information"],["subjects","step3","Subject combination"],["contact","step4","Contact information"]];
+function buildSections(){
+ $("sections").innerHTML="";
+ SECTIONS.forEach(([id,key,def],n)=>{
+  const w=document.createElement("div");w.className="block";
+  w.innerHTML=`<div class="stepname"><span>${n+2}</span><input data-label="${key}" placeholder="${escapeHTML(LABEL_DEFAULTS[key])}" aria-label="Step name"><button type="button" class="reset" data-reset="${key}" title="Reset name">↺</button></div><div id="${id}List"></div><button type="button" class="secondary" style="margin-top:8px" id="${id}Add">+ Add item</button>`;
+  $("sections").appendChild(w);w.querySelector("#"+id+"Add").onclick=()=>{addPair(id+"List","","");touch()};
+ });
+}
+function pairsToObject(id){const o={};[...$(id).querySelectorAll(".entry")].forEach(r=>{const k=safeKey(r.querySelector(".pair-key").value),v=r.querySelector(".pair-value").value.trim();if(k)o[k]=v});return o}
+function loadObj(id,obj){$(id).innerHTML="";Object.entries(obj||{}).forEach(([k,v])=>addPair(id,k,v))}
+
 function resetEditor(){
- $("editor").reset();$("lookupList").innerHTML="";$("sections").innerHTML="";$("letterDetails").innerHTML="";
- defaults.forEach(f=>addLookup(f));
- addSection("ole","O’Level information",[]);
- addSection("subjects","Subject combination",[]);
- addSection("contact","Contact information",[]);
- addPair("letterDetails","","","Detail label","Detail value");
- $("saveMessage").className="message";$("saveMessage").textContent="";
+ $("editor").reset();$("lookupList").innerHTML="";$("letterDetails").innerHTML="";
+ buildSections();defaults.forEach(f=>addLookup(f));
+ setLabelValues({});addPair("letterDetails","","","Detail label","Detail value");
+}
+
+/* ---------- Users ---------- */
+function renderUserOptions(){
+ const q=$("userSearch").value.trim().toLowerCase(),cur=$("userSelect").value||selectedUid;
+ const list=Object.entries(users).filter(([uid,u])=>!q||[u.username,u.name,u.email,u.phone].some(x=>String(x||"").toLowerCase().includes(q)));
+ $("userSelect").innerHTML='<option value="">-- Select a user ('+list.length+') --</option>'+list.map(([uid,u])=>`<option value="${escapeHTML(uid)}"${uid===cur?" selected":""}>${escapeHTML(u.username||u.name||u.email||uid)}${u.email&&(u.username||u.name)?" — "+escapeHTML(u.email):""}</option>`).join("");
+ $("copyFrom").innerHTML='<option value="">Copy labels from…</option>'+Object.entries(users).map(([uid,u])=>`<option value="${escapeHTML(uid)}">${escapeHTML(u.username||u.name||u.email||uid)}</option>`).join("");
 }
 async function loadUsers(){
  $("userSelect").innerHTML="<option>Loading…</option>";
- const snap=await db.ref("users").once("value");users=snap.val()||{};
- const entries=Object.entries(users);
- $("userSelect").innerHTML='<option value="">-- Select a user --</option>'+entries.map(([uid,u])=>`<option value="${escapeHTML(uid)}">${escapeHTML(u.username||u.name||u.email||uid)}${u.email&&u.username?" — "+escapeHTML(u.email):""}</option>`).join("");
+ const snap=await db.ref("users").once("value");users=snap.val()||{};renderUserOptions();
 }
 async function loadRecord(uid){
- selectedUid=uid;resetEditor();$("userMeta").textContent="";
- if(!uid)return;
+ if(dirty&&selectedUid){ if($("autoSave").checked)await saveNow(); else if(!confirm("You have unsaved changes. Discard them?")){$("userSelect").value=selectedUid;return} }
+ dirty=false;clearTimeout(timer);selectedUid=uid;resetEditor();$("userMeta").textContent="";
+ $("editor").style.display=uid?"block":"none";$("emptyState").style.display=uid?"none":"block";$("editorSet").disabled=!uid;$("saveBtn").disabled=!uid;
+ if(!uid){state("Select a student to begin");return}
+ state("Loading…");
  const u=users[uid]||{};$("userMeta").textContent=[u.email,u.phone,"UID: "+uid].filter(Boolean).join(" • ");
- const snap=await db.ref("admissionRecords/"+uid).once("value"),r=snap.val()||{};
+ const r=(await db.ref("admissionRecords/"+uid).once("value")).val()||{};
  $("welcomeMessage").value=r.welcomeMessage||"";$("admissionStatus").value=r.admissionStatus||"Pending";
- $("requiredStage").value=r.requiredStage||"";$("statusMessage").value=r.statusMessage||"";
- $("letterMessage").value=r.letterMessage||"";
- if(Array.isArray(r.lookupRequirements)){ $("lookupList").innerHTML="";r.lookupRequirements.forEach(f=>addLookup({label:f.label,key:f.key}));}
- const loadObj=(id,obj)=>{ $(id+"List").innerHTML="";if(obj&&Object.keys(obj).length)Object.entries(obj).forEach(([k,v])=>addPair(id+"List",k,v));};
- loadObj("ole",r.oleInformation);loadObj("subjects",r.subjectCombination);loadObj("contact",r.contactInformation);
- $("letterDetails").innerHTML="";Object.entries(r.letterDetails||{}).forEach(([k,v])=>addPair("letterDetails",k,v,"Detail label","Detail value"));
+ $("requiredStage").value=r.requiredStage||"";$("statusMessage").value=r.statusMessage||"";$("letterMessage").value=r.letterMessage||"";
+ if(Array.isArray(r.lookupRequirements)){$("lookupList").innerHTML="";r.lookupRequirements.forEach(f=>addLookup(f))}
+ loadObj("oleList",r.oleInformation);loadObj("subjectsList",r.subjectCombination);loadObj("contactList",r.contactInformation);
+ loadObj("letterDetails",r.letterDetails);
  if(!$("letterDetails").querySelector(".entry"))addPair("letterDetails","","","Detail label","Detail value");
+ setLabelValues(r.labels);
+ state("Loaded — edits "+( $("autoSave").checked?"save automatically":"need Save now"),"ok");
 }
-// No Firebase Authentication is used on this admin page.
-// Database access is still controlled by your Realtime Database security rules.
-(async()=>{
- try{
-  $("adminApp").style.display="grid";
-  await loadUsers();
-  resetEditor();
- }catch(e){
-  showError("Could not load users. Check your Firebase Realtime Database rules: "+e.message);
- }
-})();
-$("userSelect").addEventListener("change",e=>loadRecord(e.target.value).catch(err=>alert("Could not load student: "+err.message)));
-$("reloadUsers").onclick=()=>loadUsers().catch(e=>alert(e.message));
-$("addLookup").onclick=()=>addLookup();
-$("addLetterDetail").onclick=()=>addPair("letterDetails","","","Detail label","Detail value");
-$("editor").addEventListener("submit",async e=>{
- e.preventDefault();if(!selectedUid){alert("Select a student first.");return}
- const lookupRequirements=readPairs("lookupList").map(x=>({label:x.label,key:x.value})).filter(x=>x.label&&x.key);
- if(!lookupRequirements.length){alert("Add at least one lookup field.");return}
- const data={
-  welcomeMessage:$("welcomeMessage").value.trim(),
-  admissionStatus:$("admissionStatus").value,
-  requiredStage:$("requiredStage").value.trim(),
-  statusMessage:$("statusMessage").value.trim(),
-  lookupRequirements,
-  oleInformation:pairsToObject("oleList"),
-  subjectCombination:pairsToObject("subjectsList"),
-  contactInformation:pairsToObject("contactList"),
-  letterMessage:$("letterMessage").value.trim(),
-  letterDetails:pairsToObject("letterDetails"),
+
+/* ---------- Save ---------- */
+function collect(){
+ const lookupRequirements=[...$("lookupList").querySelectorAll(".entry")].map(r=>{const label=r.querySelector(".lk-label").value.trim();const key=safeKey(r.querySelector(".lk-key").value)||slug(label);return{label,key}}).filter(x=>x.label&&x.key);
+ const labels={};document.querySelectorAll("[data-label]").forEach(el=>{const v=el.value.trim();if(v&&v!==LABEL_DEFAULTS[el.dataset.label])labels[el.dataset.label]=v});
+ return{
+  welcomeMessage:$("welcomeMessage").value.trim(),admissionStatus:$("admissionStatus").value,
+  requiredStage:$("requiredStage").value.trim(),statusMessage:$("statusMessage").value.trim(),
+  lookupRequirements,labels,
+  oleInformation:pairsToObject("oleList"),subjectCombination:pairsToObject("subjectsList"),contactInformation:pairsToObject("contactList"),
+  letterMessage:$("letterMessage").value.trim(),letterDetails:pairsToObject("letterDetails"),
   updatedAt:firebase.database.ServerValue.TIMESTAMP
  };
- $("saveBtn").disabled=true;
- try{await db.ref("admissionRecords/"+selectedUid).update(data);$("saveMessage").className="message ok";$("saveMessage").textContent="Admission information saved successfully."}
- catch(err){$("saveMessage").className="message err";$("saveMessage").textContent="Save failed: "+err.message}
- finally{$("saveBtn").disabled=false}
+}
+async function saveNow(){
+ clearTimeout(timer);if(!selectedUid)return;
+ const data=collect();
+ if(!data.lookupRequirements.length){state("Add at least one lookup field to publish changes","err");return}
+ saving=true;state("Saving…");
+ try{await db.ref("admissionRecords/"+selectedUid).update(data);dirty=false;state("✓ Saved "+new Date().toLocaleTimeString()+" — live on the student's page","ok")}
+ catch(err){state("Save failed: "+err.message,"err")}
+ finally{saving=false}
+}
+function touch(){
+ if(!selectedUid)return;dirty=true;markCustom();
+ if($("autoSave").checked){state("Unsaved changes…","dirty");clearTimeout(timer);timer=setTimeout(saveNow,800)}
+ else state("Unsaved changes — click Save now","dirty");
+}
+
+/* ---------- Wiring ---------- */
+$("editor").addEventListener("input",touch);
+$("editor").addEventListener("change",touch);
+$("editor").addEventListener("submit",e=>e.preventDefault());
+$("saveBtn").onclick=()=>saveNow();
+$("autoSave").onchange=()=>{if($("autoSave").checked&&dirty)touch()};
+document.querySelector(".tabs").addEventListener("click",e=>{
+ const b=e.target.closest(".tab");if(!b)return;
+ document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));
+ document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("active",p.id==="pane-"+b.dataset.tab));
 });
+document.addEventListener("click",e=>{
+ const r=e.target.closest("[data-reset]");if(!r)return;
+ const i=document.querySelector(`[data-label="${r.dataset.reset}"]`);if(i){i.value="";touch()}
+});
+$("labelSearch").addEventListener("input",filterLabels);
+$("userSearch").addEventListener("input",renderUserOptions);
+$("userSelect").addEventListener("change",e=>loadRecord(e.target.value).catch(err=>alert("Could not load student: "+err.message)));
+$("reloadUsers").onclick=()=>loadUsers().catch(e=>alert(e.message));
+$("addLookup").onclick=()=>{addLookup();touch()};
+$("addLetterDetail").onclick=()=>{addPair("letterDetails","","","Detail label","Detail value");touch()};
+$("resetAll").onclick=()=>{if(confirm("Reset ALL labels for this student to the defaults?")){setLabelValues({});touch()}};
+$("copyBtn").onclick=async()=>{
+ const uid=$("copyFrom").value;if(!uid)return alert("Choose a student to copy from.");
+ try{const l=(await db.ref("admissionRecords/"+uid+"/labels").once("value")).val()||{};setLabelValues(l);touch()}catch(e){alert(e.message)}
+};
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+renderLabelGroups();resetEditor();
+// No Firebase Authentication is used on this admin page; access is governed by your Realtime Database rules.
+loadUsers().catch(e=>showError("Could not load users. Check your Firebase Realtime Database rules: "+e.message));
 </script>
 </body></html>
