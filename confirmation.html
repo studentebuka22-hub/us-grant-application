@@ -2551,5 +2551,58 @@ const firebaseConfig = {
   </div>
 
 
+<script>
+(function () {
+    "use strict";
+
+    // Prevent right-click context menu
+    document.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+    });
+
+    // Block common developer-tools and view-source shortcuts
+    document.addEventListener("keydown", function (e) {
+        const key = e.key.toLowerCase();
+
+        // F12
+        if (key === "f12") {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+
+        // Ctrl + Shift + I / J / C
+        if (e.ctrlKey && e.shiftKey &&
+            ["i", "j", "c"].includes(key)) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+
+        // Ctrl + U (View Source)
+        if (e.ctrlKey && key === "u") {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+
+        // Mac equivalents
+        if (e.metaKey && e.altKey &&
+            ["i", "j", "c"].includes(key)) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+
+        if (e.metaKey && key === "u") {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+    }, true);
+
+})();
+</script>
+
 </body>
 </html>
