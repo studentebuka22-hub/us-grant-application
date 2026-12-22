@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Withdrawal Administration</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#f3f6fb;font:14px Arial;color:#172033}.wrap{max-width:1100px;margin:25px auto}.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 8px 30px #15284a12;margin-bottom:18px}h1{margin:0 0 8px}.muted{color:#718096}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#f5f7fb;border-radius:10px;padding:15px}.stat b{display:block;font-size:25px;margin-top:5px}.request{border:1px solid #e5eaf1;border-radius:11px;padding:16px;margin:12px 0}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.pill{padding:5px 10px;border-radius:20px;background:#fff2d8;color:#986000;font-weight:bold;text-transform:uppercase;font-size:11px}.details{background:#f7f9fc;padding:12px;border-radius:8px;line-height:1.7;margin:12px 0;overflow-wrap:anywhere}input{padding:11px;border:1px solid #d4dbe5;border-radius:8px;width:100%;margin:6px 0 10px}button{border:0;border-radius:8px;padding:11px 15px;color:#fff;background:#1769d2;font-weight:bold;cursor:pointer;margin:4px}button.reject{background:#b42318}button:disabled{opacity:.5}.error{color:#b42318}.success{color:#087443}@media(max-width:650px){.stats{grid-template-columns:1fr}.card{padding:15px}}
+</style></head><body><main class="wrap"><section class="card"><h1>Withdrawal administration</h1><p class="muted">No separate login form. This page requires an existing Firebase session with the administrator custom claim.</p><div id="access" class="error">Checking administrator access…</div></section>
+<section class="card"><div class="stats"><div class="stat">Pending<b id="pending">0</b></div><div class="stat">Approved<b id="approved">0</b></div><div class="stat">Rejected / Paid<b id="closed">0</b></div></div></section>
+<section class="card"><div class="top"><h2>Withdrawal requests</h2><button id="refresh">Refresh</button></div><div id="requests"></div></section></main>
+<script>
+const firebaseConfig={apiKey:"AIzaSyAZpwG84poO5mg9ZXKdW3iS2fJb4heLjuY",authDomain:"grant-6c54e.firebaseapp.com",projectId:"grant-6c54e",storageBucket:"grant-6c54e.firebasestorage.app",messagingSenderId:"1068994290884",appId:"1:1068994290884:web:ab02ed5401bcccf97bd591"};
+firebase.initializeApp(firebaseConfig);const db=firebase.database(),auth=firebase.auth();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>new Intl.NumberFormat(undefined,{style:"currency",currency:"USD"}).format(Number(n)||0);
+let isAdmin=false;
+auth.onAuthStateChanged(async user=>{if(!user){document.getElementById("access").textContent="Access denied: sign in using the administrator account first.";return}
+ try{const token=await user.getIdTokenResult(true);isAdmin=token.claims.admin===true;if(!isAdmin){document.getElementById("access").textContent="Access denied: administrator permission is required.";return}
+ document.getElementById("access").className="success";document.getElementById("access").textContent="Administrator access verified.";load();
+ }catch(e){document.getElementById("access").textContent="Unable to verify administrator access: "+e.message}
+});
+async function load(){if(!isAdmin)return;const host=document.getElementById("requests");host.textContent="Loading…";try{
+ const s=await db.ref("withdrawals").once("value");let rows=[];s.forEach(x=>rows.push({id:x.key,...x.val()}));rows.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ document.getElementById("pending").textContent=rows.filter(x=>x.status==="pending").length;document.getElementById("approved").textContent=rows.filter(x=>x.status==="approved").length;document.getElementById("closed").textContent=rows.filter(x=>["rejected","paid"].includes(x.status)).length;
+ host.innerHTML=rows.length?rows.map(x=>`<article class="request"><div class="top"><strong>${fmt(x.amount)} · ${esc(x.uid)}</strong><span class="pill">${esc(x.status||"pending")}</span></div><p class="muted">Reference: ${esc(x.id)} · ${x.createdAt?new Date(x.createdAt).toLocaleString():""}</p><div class="details"><b>Bank:</b> ${esc(x.bankDetails?.bankName)}<br><b>Account name:</b> ${esc(x.bankDetails?.accountName)}<br><b>Account number:</b> ${esc(x.bankDetails?.accountNumber)}<br><b>Routing / sort code:</b> ${esc(x.bankDetails?.routingNumber)}<br><b>Reason:</b> ${esc(x.reason||"—")}</div>${x.status==="pending"?`<label>Administrator note</label><input id="note-${esc(x.id)}" placeholder="Reason / processing note"><button onclick="decide('${esc(x.id)}','approve')">Approve and deduct balance</button><button class="reject" onclick="decide('${esc(x.id)}','reject')">Reject request</button>`:""}</article>`).join(""):"<p>No withdrawal requests yet.</p>";
+ }catch(e){host.innerHTML='<p class="error">Could not load requests: '+esc(e.message)+'</p>'}}
+async function decide(id,action){if(!isAdmin)return;const note=(document.getElementById("note-"+id)?.value||"").trim();if(action==="reject"&&!note){alert("Enter a reason for rejecting this request.");return}if(action==="approve"&&!confirm("Approve this withdrawal and deduct its amount from the user's balance?"))return;if(action==="reject"&&!confirm("Reject this withdrawal request?"))return;
+ try{
+  const root=db.ref();let failure="";
+  const result=await root.transaction(data=>{
+   if(!data||!data.withdrawals||!data.withdrawals[id])return;
+   const w=data.withdrawals[id];if(w.status!=="pending")return;
+   if(action==="approve"){
+    const user=data.users&&data.users[w.uid];if(!user){failure="User record not found.";return}
+    // Match the supplied Admin Dashboard: approvedAmount is the primary funds field.
+    const balanceField=["approvedAmount","balance","walletBalance","accountBalance","availableAmount","availableBalance","available_balance"]
+      .find(key=>Object.prototype.hasOwnProperty.call(user,key));
+    const rawBalance=balanceField?user[balanceField]:0;
+    const balance=Number(String(rawBalance??0).replace(/[^0-9.-]/g,""))||0;
+    const amount=Number(w.amount);
+    if(!balanceField){failure="The user's approvedAmount balance field was not found.";return}
+    if(!Number.isFinite(amount)||amount<=0||balance<amount){failure="Insufficient approved amount. Request was not approved.";return}
+    user[balanceField]=Number((balance-amount).toFixed(2));
+    w.status="approved";w.reason=note||"Approved by administrator. Balance deducted; payment processing is pending.";
+    w.balanceDeducted=true;w.approvedAt=Date.now();w.approvedBy=auth.currentUser.uid;
+   }else{w.status="rejected";w.reason=note;w.rejectedAt=Date.now();w.rejectedBy=auth.currentUser.uid;w.balanceDeducted=false}
+   w.updatedAt=Date.now();return data;
+  },undefined,false);
+  if(!result.committed){alert(failure||"Request was not changed. It may already have been processed.");}
+  else alert(action==="approve"?"Approved. User balance deducted once.":"Withdrawal rejected.");
+  load();
+ }catch(e){alert("Action failed: "+e.message)}
+}
+document.getElementById("refresh").onclick=load;
+</script></body></html>

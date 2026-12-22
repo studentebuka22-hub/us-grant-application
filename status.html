@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Withdrawal Status</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#f3f6fb;font:15px Arial;color:#172033}.wrap{max-width:720px;margin:35px auto}.card{background:white;padding:25px;border-radius:16px;box-shadow:0 8px 30px #15284a12}h1{margin-top:0}.item{padding:16px 0;border-bottom:1px solid #edf0f5}.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.pill{border-radius:30px;padding:6px 11px;font-size:12px;font-weight:bold;text-transform:uppercase}.pending{background:#fff2d8;color:#986000}.approved{background:#e6f0ff;color:#1856a5}.paid{background:#e4f7ed;color:#087443}.rejected{background:#ffebeb;color:#b42318}button{padding:12px 17px;border:0;border-radius:9px;background:#1769d2;color:white;font-weight:bold;cursor:pointer}.muted{color:#718096;font-size:13px}.reason{background:#f5f7fa;padding:12px;border-radius:8px;line-height:1.5}.error{color:#b42318}@media(max-width:560px){.card{padding:18px}}
+</style></head><body><main class="wrap"><section class="card"><h1>Withdrawal status</h1><p class="muted">Your latest withdrawal requests are shown below.</p><button id="check">Check withdrawal status</button><p id="message" class="muted"></p><div id="list"></div></section></main>
+<script>
+const firebaseConfig={apiKey:"AIzaSyAZpwG84poO5mg9ZXKdW3iS2fJb4heLjuY",authDomain:"grant-6c54e.firebaseapp.com",projectId:"grant-6c54e",storageBucket:"grant-6c54e.firebasestorage.app",messagingSenderId:"1068994290884",appId:"1:1068994290884:web:ab02ed5401bcccf97bd591"};
+firebase.initializeApp(firebaseConfig);const db=firebase.database(),auth=firebase.auth();let user=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>new Intl.NumberFormat(undefined,{style:"currency",currency:"USD"}).format(Number(n)||0);
+auth.onAuthStateChanged(u=>{if(!u){location.href="login.html";return}user=u;load()});
+async function load(){if(!user)return;const msg=document.getElementById("message"),list=document.getElementById("list");msg.textContent="Checking…";try{
+ const s=await db.ref("withdrawals").orderByChild("uid").equalTo(user.uid).once("value");let arr=[];s.forEach(x=>arr.push({id:x.key,...x.val()}));arr.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ list.innerHTML=arr.length?arr.map(x=>{const st=String(x.status||"pending").toLowerCase();const cls=["pending","approved","paid","rejected"].includes(st)?st:"pending";return `<div class="item"><div class="row"><strong>${fmt(x.amount)}</strong><span class="pill ${cls}">${esc(st)}</span></div><p class="muted">Reference: ${esc(x.id)} · ${x.createdAt?new Date(x.createdAt).toLocaleString():"Date unavailable"}</p><div class="reason"><strong>Update:</strong> ${esc(x.reason||"Awaiting administrator review.")}</div></div>`}).join(""):"<p>No withdrawal requests found.</p>";msg.textContent="Status refreshed.";
+ }catch(e){msg.className="error";msg.textContent="Unable to check status: "+e.message}}
+document.getElementById("check").onclick=load;
+</script></body></html>
