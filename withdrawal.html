@@ -2318,7 +2318,6 @@
   </nav>
 </header>
 
-<title>Request Withdrawal</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
@@ -2327,7 +2326,7 @@
 </style>
 </head>
 <body><main class="wrap">
-<section class="card"><h1>Request a withdrawal</h1><p>Submit your bank details and withdrawal amount. Your request will remain pending until it is reviewed and approved.</p><div class="muted">Available balance</div><div class="balance" id="balance">Loading…</div><div id="userName" class="muted"></div></section>
+<section class="card"><h1>Request a withdrawal</h1><p>Submit your bank details and withdrawal amount. Your request will remain pending until it is reviewed and approved.</p><div class="muted">Available approved amount</div><div class="balance" id="balance">Loading…</div><div id="userName" class="muted"></div></section>
 <section class="card">
 <form id="withdrawForm">
 <div class="field"><label for="amount">Withdrawal amount</label><input id="amount" type="number" min="0.01" step="0.01" required placeholder="Enter amount"></div>
@@ -2349,21 +2348,38 @@ firebase.initializeApp(firebaseConfig);
 const db=firebase.database(),auth=firebase.auth();
 let currentUser=null,currentBalance=0;
 const money=n=>new Intl.NumberFormat(undefined,{style:"currency",currency:"USD"}).format(Number(n)||0);
-auth.onAuthStateChanged(async user=>{
+let userProfileRef=null;
+const BALANCE_FIELDS=["approvedAmount","balance","walletBalance","accountBalance","availableAmount","availableBalance","available_balance"];
+function toAmount(value){
+ if(value===null||value===undefined||value==="") return 0;
+ const parsed=Number(String(value).replace(/[^0-9.-]/g,""));
+ return Number.isFinite(parsed)?parsed:0;
+}
+auth.onAuthStateChanged(user=>{
  if(!user){location.href="login.html";return}
  currentUser=user;
- try{
-  const s=await db.ref("users/"+user.uid).once("value"),u=s.val()||{};
-  // Read the existing user's balance field. Accept common field names
-  // while retaining users/{uid} as the profile location.
-  const rawBalance = u.balance ?? u.walletBalance ?? u.accountBalance ?? u.availableBalance ?? u.available_balance ?? 0;
-  currentBalance = Number(String(rawBalance).replace(/[^0-9.-]/g,"")) || 0;
+ if(userProfileRef) userProfileRef.off();
+ userProfileRef=db.ref("users/"+user.uid);
+ userProfileRef.on("value",snapshot=>{
+  const u=snapshot.val()||{};
+  // The supplied Admin Dashboard writes the user's approved funds to approvedAmount.
+  const field=BALANCE_FIELDS.find(key=>Object.prototype.hasOwnProperty.call(u,key));
+  currentBalance=field?toAmount(u[field]):0;
   document.getElementById("balance").textContent=money(currentBalance);
   document.getElementById("userName").textContent=u.username||u.fullName||u.name||u.email||user.email||"";
-  if (rawBalance === 0 && !["balance","walletBalance","accountBalance","availableBalance","available_balance"].some(k => Object.prototype.hasOwnProperty.call(u,k))) {
-    document.getElementById("message").textContent="Your account record was loaded, but no balance field was found under users/"+user.uid+". Check the balance field name in Firebase.";
+  const amountInput=document.getElementById("amount");
+  amountInput.max=String(Math.max(0,currentBalance));
+  if(!field){
+   document.getElementById("message").textContent="No approved amount was found in your account yet. Please contact the administrator.";
+  }else if(currentBalance<=0){
+   document.getElementById("message").textContent="Your available approved amount is currently zero.";
+  }else{
+   document.getElementById("message").textContent="";
   }
- }catch(e){document.getElementById("balance").textContent="Unable to load";document.getElementById("message").textContent=e.message}
+ },error=>{
+  document.getElementById("balance").textContent="Unable to load";
+  document.getElementById("message").textContent="Unable to read your account balance: "+error.message;
+ });
 });
 document.getElementById("withdrawForm").addEventListener("submit",async e=>{
  e.preventDefault();const btn=document.getElementById("submitBtn"),msg=document.getElementById("message");
@@ -2371,7 +2387,7 @@ document.getElementById("withdrawForm").addEventListener("submit",async e=>{
  const amount=Number(document.getElementById("amount").value);
  const bank={bankName:document.getElementById("bankName").value.trim(),accountName:document.getElementById("accountName").value.trim(),accountNumber:document.getElementById("accountNumber").value.trim(),routingNumber:document.getElementById("routingNumber").value.trim()};
  if(!Number.isFinite(amount)||amount<=0){msg.textContent="Enter a valid withdrawal amount.";return}
- if(amount>currentBalance){msg.textContent="The requested amount exceeds your available balance.";return}
+ if(amount>currentBalance){msg.textContent="The requested amount exceeds your available approved amount.";return}
  if(Object.values(bank).some(v=>!v)){msg.textContent="Complete all bank details.";return}
  btn.disabled=true;msg.textContent="";
  document.getElementById("withdrawForm").classList.add("hidden");
