@@ -2318,6 +2318,7 @@
   </nav>
 </header>
 
+<title>Request Withdrawal</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
@@ -2343,7 +2344,7 @@
 <div id="complete" class="hidden"><h3 class="success">Withdrawal request submitted</h3><p>Your request has been recorded and is pending administrator review.</p><p>Reference: <strong id="reference"></strong></p><button onclick="location.href='status.html'">Check withdrawal status</button></div>
 </section></main>
 <script>
-const firebaseConfig={apiKey:"AIzaSyAZpwG84poO5mg9ZXKdW3iS2fJb4heLjuY",authDomain:"grant-6c54e.firebaseapp.com",projectId:"grant-6c54e",storageBucket:"grant-6c54e.firebasestorage.app",messagingSenderId:"1068994290884",appId:"1:8994290884:web:ab02ed5401bcccf97bd591"};
+const firebaseConfig={apiKey:"AIzaSyAZpwG84poO5mg9ZXKdW3iS2fJb4heLjuY",authDomain:"grant-6c54e.firebaseapp.com",projectId:"grant-6c54e",storageBucket:"grant-6c54e.firebasestorage.app",messagingSenderId:"1068994290884",appId:"1:1068994290884:web:ab02ed5401bcccf97bd591"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.database(),auth=firebase.auth();
 let currentUser=null,currentBalance=0;
@@ -2353,9 +2354,15 @@ auth.onAuthStateChanged(async user=>{
  currentUser=user;
  try{
   const s=await db.ref("users/"+user.uid).once("value"),u=s.val()||{};
-  currentBalance=Number(u.balance)||0;
+  // Read the existing user's balance field. Accept common field names
+  // while retaining users/{uid} as the profile location.
+  const rawBalance = u.balance ?? u.walletBalance ?? u.accountBalance ?? u.availableBalance ?? u.available_balance ?? 0;
+  currentBalance = Number(String(rawBalance).replace(/[^0-9.-]/g,"")) || 0;
   document.getElementById("balance").textContent=money(currentBalance);
-  document.getElementById("userName").textContent=u.username||u.email||user.email||"";
+  document.getElementById("userName").textContent=u.username||u.fullName||u.name||u.email||user.email||"";
+  if (rawBalance === 0 && !["balance","walletBalance","accountBalance","availableBalance","available_balance"].some(k => Object.prototype.hasOwnProperty.call(u,k))) {
+    document.getElementById("message").textContent="Your account record was loaded, but no balance field was found under users/"+user.uid+". Check the balance field name in Firebase.";
+  }
  }catch(e){document.getElementById("balance").textContent="Unable to load";document.getElementById("message").textContent=e.message}
 });
 document.getElementById("withdrawForm").addEventListener("submit",async e=>{
@@ -2379,7 +2386,7 @@ document.getElementById("withdrawForm").addEventListener("submit",async e=>{
   clearInterval(timer);document.getElementById("processing").classList.add("hidden");document.getElementById("complete").classList.remove("hidden");document.getElementById("reference").textContent=ref.key;
  }catch(err){clearInterval(timer);document.getElementById("processing").classList.add("hidden");document.getElementById("withdrawForm").classList.remove("hidden");btn.disabled=false;msg.className="error";msg.textContent="Unable to submit: "+err.message}
 });
-</script></body></html>
+</script>
 
 <footer class="usa-footer usa-footer--big ">
   <div class="grid-container usa-footer__return-to-top">
