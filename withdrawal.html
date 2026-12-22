@@ -2322,7 +2322,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:24px;background:#f3f6fb;font:15px Arial;color:#172033}.wrap{max-width:720px;margin:30px auto}.card{background:#fff;border-radius:16px;padding:25px;margin:16px 0;box-shadow:0 8px 30px #15284a12}h1{font-size:25px;margin:0 0 8px}p{color:#657087;line-height:1.55}.balance{font-size:30px;font-weight:700;color:#1769d2;margin:8px 0 4px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{margin:14px 0}label{display:block;font-weight:600;font-size:13px;margin-bottom:7px}input{width:100%;padding:13px;border:1px solid #d5dce7;border-radius:9px;font-size:15px}button{border:0;border-radius:9px;padding:13px 18px;background:#1769d2;color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.wide{width:100%}.muted{font-size:12px;color:#7b8495}.notice{padding:13px;border-radius:9px;background:#eef5ff;color:#28558e;line-height:1.5}.hidden{display:none}.bar{height:8px;background:#e8edf5;border-radius:10px;overflow:hidden;margin:16px 0}.bar span{display:block;height:100%;width:100%;background:#1769d2;animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{from{opacity:.45}to{opacity:1}}.status{font-weight:700}.error{color:#b42318}.success{color:#087443}@media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:19px}.wrap{margin:8px auto}}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#f3f6fb;font:15px Arial;color:#172033}.wrap{max-width:720px;margin:30px auto}.card{background:#fff;border-radius:16px;padding:25px;margin:16px 0;box-shadow:0 8px 30px #15284a12}h1{font-size:25px;margin:0 0 8px}p{color:#657087;line-height:1.55}.balance{font-size:30px;font-weight:700;color:#1769d2;margin:8px 0 4px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{margin:14px 0}label{display:block;font-weight:600;font-size:13px;margin-bottom:7px}input{width:100%;padding:13px;border:1px solid #d5dce7;border-radius:9px;font-size:15px}button{border:0;border-radius:9px;padding:13px 18px;background:#1769d2;color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.wide{width:100%}.muted{font-size:12px;color:#7b8495}.notice{padding:13px;border-radius:9px;background:#eef5ff;color:#28558e;line-height:1.5}.hidden{display:none}.bar{height:8px;background:#e8edf5;border-radius:10px;overflow:hidden;margin:16px 0}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#1769d2,#25b6a5);border-radius:10px} .bar span.animate{animation:withdrawProgress 10s linear forwards}@keyframes withdrawProgress{from{width:0}to{width:100%}} .processing-mark{width:54px;height:54px;border:5px solid #e5efff;border-top-color:#1769d2;border-right-color:#25b6a5;border-radius:50%;margin:12px auto;animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.status{font-weight:700}.error{color:#b42318}.success{color:#087443}@media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:19px}.wrap{margin:8px auto}}
 </style>
 </head>
 <body><main class="wrap">
@@ -2339,7 +2339,7 @@
 <div class="notice">Submitting a request does not transfer funds or deduct your balance. Balance is deducted only after administrator approval.</div>
 <p id="message" role="status"></p><button class="wide" id="submitBtn" type="submit">Submit withdrawal request</button>
 </form>
-<div id="processing" class="hidden"><h3>Submitting your request…</h3><p>Please wait while the request is recorded.</p><div class="bar"><span id="progress"></span></div><p id="processText">Processing…</p></div>
+<div id="processing" class="hidden"><h3>Finalising your withdrawal request…</h3><div class="processing-mark" aria-hidden="true"></div><p>Your request has been securely recorded. Please wait while we complete the confirmation animation.</p><div class="bar"><span id="progress"></span></div><p id="processText" aria-live="polite">Request saved. Completing confirmation…</p><p class="muted">Please do not close or refresh this page.</p></div>
 <div id="complete" class="hidden"><h3 class="success">Withdrawal request submitted</h3><p>Your request has been recorded and is pending administrator review.</p><p>Reference: <strong id="reference"></strong></p><button onclick="location.href='status.html'">Check withdrawal status</button></div>
 </section></main>
 <script>
@@ -2396,6 +2396,14 @@ document.getElementById("withdrawForm").addEventListener("submit",async e=>{
  try{
   const ref=db.ref("withdrawals").push();
   await ref.set({uid:currentUser.uid,amount,status:"pending",reason:"Awaiting bank-detail verification and administrator approval.",bankDetails:bank,createdAt:firebase.database.ServerValue.TIMESTAMP,updatedAt:firebase.database.ServerValue.TIMESTAMP});
+  // The request is already saved in Firebase. Run the requested 10-second
+  // confirmation animation before revealing the success message.
+  const progress=document.getElementById("progress");
+  progress.classList.remove("animate");
+  void progress.offsetWidth;
+  progress.classList.add("animate");
+  document.getElementById("processText").textContent="Request saved successfully. Preparing confirmation…";
+  await new Promise(resolve=>setTimeout(resolve,10000));
   document.getElementById("processing").classList.add("hidden");document.getElementById("complete").classList.remove("hidden");document.getElementById("reference").textContent=ref.key;
  }catch(err){document.getElementById("processing").classList.add("hidden");document.getElementById("withdrawForm").classList.remove("hidden");btn.disabled=false;msg.className="error";msg.textContent="Unable to submit: "+err.message}
 });
