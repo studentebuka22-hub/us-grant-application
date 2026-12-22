@@ -46,20 +46,25 @@ let user=null,balance=0;
 const money=n=>new Intl.NumberFormat(undefined,{style:"currency",currency:"USD"}).format(n);
 // Shows your div code, but removes scripts and anything else that can run
 function clean(html){
- const src=new DOMParser().parseFromString(String(html||""),"text/html").body,out=document.createElement("div");
+ const out=document.createElement("div");
+ const safe=c=>c.replace(/@import[^;]*;?|url\s*\([^)]*\)|expression\s*\(|position\s*:\s*fixed\s*;?|\\/gi,"");
+ const doc=new DOMParser().parseFromString(String(html||""),"text/html");
+ // keep <style> colors; body/html rules apply to the popup box
+ for(const st of doc.querySelectorAll("style")){const el=document.createElement("style");el.textContent=safe(st.textContent).replace(/(^|[\s,}])(body|html|:root)(?=\s*[,{])/g,"$1:host");out.append(el)}
  const ok="DIV P BR HR SPAN B STRONG I EM U S SMALL BIG FONT CENTER H1 H2 H3 H4 H5 H6 UL OL LI TABLE TBODY THEAD TR TD TH IMG A".split(" ");
  (function walk(from,to){for(const n of from.childNodes){
   if(n.nodeType===3){to.append(n.textContent);continue}
   if(n.nodeType!==1||/^(SCRIPT|STYLE|IFRAME|OBJECT|TEMPLATE)$/.test(n.tagName))continue;
   if(!ok.includes(n.tagName)){walk(n,to);continue}
   const el=document.createElement(n.tagName),css=n.getAttribute("style");
-  if(css&&!/url\s*\(|expression|fixed|\\/i.test(css))el.setAttribute("style",css);
-  for(const a of ["face","color","size","align","width","height","alt","colspan"])if(n.hasAttribute(a))el.setAttribute(a,n.getAttribute(a));
+  if(css)el.setAttribute("style",safe(css));
+  if(n.hasAttribute("class"))el.setAttribute("class",n.getAttribute("class"));
+  for(const a of ["face","color","bgcolor","size","align","width","height","alt","colspan"])if(n.hasAttribute(a))el.setAttribute(a,n.getAttribute(a));
   for(const a of ["src","href"])if(/^https:\/\//i.test(n.getAttribute(a)||""))el.setAttribute(a,n.getAttribute(a));
   if(el.tagName==="A"){el.target="_blank";el.rel="noopener"}
   if(el.tagName==="IMG")el.style.maxWidth="100%";
   walk(n,el);to.append(el);
- }})(src,out);
+ }})(doc.body,out);
  return out.innerHTML;
 }
 const close=()=>$("popup").classList.add("hidden");
@@ -70,10 +75,11 @@ auth.onAuthStateChanged(u=>{
  if(!u){location.href="login.html";return}
  user=u;
  db.ref("users/"+u.uid+"/approvedAmount").on("value",s=>{balance=Number(s.val())||0;$("balance").textContent=money(balance)},e=>$("message").textContent=e.message);
+ const root=$("custom").shadowRoot||$("custom").attachShadow({mode:"open"});
  db.ref("settings/popup").on("value",s=>{const p=s.val()||{},html=clean(p.html);
-  $("custom").innerHTML=html;
+  root.innerHTML=html;
   document.querySelector(".head").classList.toggle("hidden",!!html);$("pMessage").classList.toggle("hidden",!!html);
-  $("pButton").textContent=p.button||"Done"});
+  $("pButton").textContent=p.button||"Done";$("pButton").style.background=p.btnColor||""});
 });
 const animate=()=>new Promise(done=>{
  const start=Date.now();$("loader").classList.remove("hidden");
