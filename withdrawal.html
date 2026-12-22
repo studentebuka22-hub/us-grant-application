@@ -1,8 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Request Withdrawal</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:24px;background:#f3f6fb;font:15px Arial;color:#172033}.wrap{max-width:720px;margin:30px auto}.card{background:#fff;border-radius:16px;padding:25px;margin:16px 0;box-shadow:0 8px 30px #15284a12}h1{font-size:25px;margin:0 0 8px}p{color:#657087;line-height:1.55}.balance{font-size:30px;font-weight:700;color:#1769d2;margin:8px 0 4px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{margin:14px 0}label{display:block;font-weight:600;font-size:13px;margin-bottom:7px}input{width:100%;padding:13px;border:1px solid #d5dce7;border-radius:9px;font-size:15px}button{border:0;border-radius:9px;padding:13px 18px;background:#1769d2;color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.wide{width:100%}.muted{font-size:12px;color:#7b8495}.notice{padding:13px;border-radius:9px;background:#eef5ff;color:#28558e;line-height:1.5}.hidden{display:none}.bar{height:8px;background:#e8edf5;border-radius:10px;overflow:hidden;margin:16px 0}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#1769d2,#25b6a5);border-radius:10px} .bar span.animate{animation:withdrawProgress 10s linear forwards}@keyframes withdrawProgress{from{width:0}to{width:100%}} .processing-mark{width:54px;height:54px;border:5px solid #e5efff;border-top-color:#1769d2;border-right-color:#25b6a5;border-radius:50%;margin:12px auto;animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.status{font-weight:700}.error{color:#b42318}.success{color:#087443}.status-overlay{position:fixed;inset:0;background:rgba(13,28,52,.58);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}.status-popup{width:min(100%,440px);background:#fff;border-radius:18px;padding:26px;text-align:center;box-shadow:0 24px 80px #06152b55;animation:popupIn .35s ease-out}.status-icon{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:#fff3d6;color:#9a6500;font-size:34px;font-weight:700}.status-label{display:inline-block;padding:7px 14px;border-radius:30px;background:#fff3d6;color:#946000;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}.status-ref{overflow-wrap:anywhere;background:#f3f6fb;border-radius:9px;padding:11px;margin:15px 0;font-size:13px}@keyframes popupIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:19px}.wrap{margin:8px auto}}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#f3f6fb;font:15px Arial;color:#172033}.wrap{max-width:720px;margin:30px auto}.card{background:#fff;border-radius:16px;padding:25px;margin:16px 0;box-shadow:0 8px 30px #15284a12}h1{font-size:25px;margin:0 0 8px}p{color:#657087;line-height:1.55}.balance{font-size:30px;font-weight:700;color:#1769d2;margin:8px 0 4px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{margin:14px 0}label{display:block;font-weight:600;font-size:13px;margin-bottom:7px}input{width:100%;padding:13px;border:1px solid #d5dce7;border-radius:9px;font-size:15px}button{border:0;border-radius:9px;padding:13px 18px;background:#1769d2;color:white;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.wide{width:100%}.muted{font-size:12px;color:#7b8495}.notice{padding:13px;border-radius:9px;background:#eef5ff;color:#28558e;line-height:1.5}.hidden{display:none}.bar{height:8px;background:#e8edf5;border-radius:10px;overflow:hidden;margin:16px 0}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#1769d2,#25b6a5);border-radius:10px} .bar span.animate{animation:withdrawProgress 10s linear forwards}@keyframes withdrawProgress{from{width:0}to{width:100%}} .processing-mark{width:54px;height:54px;border:5px solid #e5efff;border-top-color:#1769d2;border-right-color:#25b6a5;border-radius:50%;margin:12px auto;animation:spin .9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.status{font-weight:700}.error{color:#b42318}.success{color:#087443}.status-overlay{position:fixed;inset:0;background:rgba(13,28,52,.58);display:flex;align-items:center;justify-content:center;padding:18px;z-index:9999}.status-popup{position:relative;width:min(100%,440px);background:#fff;border-radius:20px;padding:30px 26px 24px;text-align:center;box-shadow:0 24px 80px #06152b55;animation:popupIn .35s ease-out}.popup-close{position:absolute;top:12px;right:12px;width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;background:#f1f4f8;color:#526174;font-size:25px;line-height:1}.popup-close:hover{background:#e5ebf3;color:#172033}.status-popup h2{font-size:22px;line-height:1.3;margin:10px 0}.status-popup .popup-copy{margin:10px 0 16px}.status-popup .status-ref{word-break:break-word}.status-popup .wide{margin-top:4px}.status-icon{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:#fff3d6;color:#9a6500;font-size:34px;font-weight:700}.status-label{display:inline-block;padding:7px 14px;border-radius:30px;background:#fff3d6;color:#946000;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}.status-ref{overflow-wrap:anywhere;background:#f3f6fb;border-radius:9px;padding:11px;margin:15px 0;font-size:13px}@keyframes popupIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}@media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:19px}.wrap{margin:8px auto}}
 </style>
 </head>
 <body><main class="wrap">
@@ -20,7 +25,7 @@
 <p id="message" role="status"></p><button class="wide" id="submitBtn" type="submit">Submit withdrawal request</button>
 </form>
 <div id="processing" class="hidden"><h3>Finalising your withdrawal request…</h3><div class="processing-mark" aria-hidden="true"></div><p>Your request has been securely recorded. Please wait while we complete the confirmation animation.</p><div class="bar"><span id="progress"></span></div><p id="processText" aria-live="polite">Request saved. Completing confirmation…</p><p class="muted">Please do not close or refresh this page.</p></div>
-<div id="statusPopup" class="status-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="statusTitle"><div class="status-popup"><div class="status-icon" aria-hidden="true">✓</div><h2 id="statusTitle" class="success">Withdrawal request submitted successfully!</h2><p>Your withdrawal request has been received. The administrator will process it after review.</p><div class="status-ref">Reference: <strong id="reference"></strong></div><button class="wide" type="button" onclick="document.getElementById('statusPopup').classList.add('hidden');location.reload();">Done</button><p class="muted">Your funds have not yet been transferred.</p></div></div>
+<div id="statusPopup" class="status-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="statusTitle" aria-describedby="statusDescription"><div class="status-popup"><button class="popup-close" type="button" aria-label="Close confirmation" title="Close" onclick="closeSuccessPopup()">×</button><div class="status-icon" aria-hidden="true">✓</div><h2 id="statusTitle" class="success">Withdrawal request submitted successfully!</h2><p id="statusDescription" class="popup-copy">Your withdrawal request has been received. The administrator will process it after review.</p><div class="status-ref">Reference: <strong id="reference"></strong></div><button class="wide" type="button" onclick="closeSuccessPopup()">Done</button><p class="muted">Your funds have not yet been transferred.</p></div></div>
 </section></main>
 <script>
 const firebaseConfig={apiKey:"AIzaSyAZpwG84poO5mg9ZXKdW3iS2fJb4heLjuY",authDomain:"grant-6c54e.firebaseapp.com",projectId:"grant-6c54e",storageBucket:"grant-6c54e.firebasestorage.app",messagingSenderId:"1068994290884",appId:"1:1068994290884:web:ab02ed5401bcccf97bd591"};
@@ -30,6 +35,22 @@ let currentUser=null,currentBalance=0;
 const money=n=>new Intl.NumberFormat(undefined,{style:"currency",currency:"USD"}).format(Number(n)||0);
 let userProfileRef=null;
 const BALANCE_FIELDS=["approvedAmount","balance","walletBalance","accountBalance","availableAmount","availableBalance","available_balance"];
+function closeSuccessPopup(){
+ const popup=document.getElementById("statusPopup");
+ popup.classList.add("hidden");
+ document.getElementById("withdrawForm").reset();
+ document.getElementById("withdrawForm").classList.remove("hidden");
+ document.getElementById("processing").classList.add("hidden");
+ const btn=document.getElementById("submitBtn");btn.disabled=false;
+ const msg=document.getElementById("message");msg.textContent="";msg.className="";
+ document.getElementById("amount").max=String(Math.max(0,currentBalance));
+}
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&!document.getElementById("statusPopup").classList.contains("hidden")) closeSuccessPopup();
+});
+document.getElementById("statusPopup").addEventListener("click",event=>{
+ if(event.target.id==="statusPopup") closeSuccessPopup();
+});
 function toAmount(value){
  if(value===null||value===undefined||value==="") return 0;
  const parsed=Number(String(value).replace(/[^0-9.-]/g,""));
@@ -87,4 +108,4 @@ document.getElementById("withdrawForm").addEventListener("submit",async e=>{
   document.getElementById("processing").classList.add("hidden");document.getElementById("reference").textContent=ref.key;document.getElementById("statusPopup").classList.remove("hidden");
  }catch(err){document.getElementById("processing").classList.add("hidden");document.getElementById("withdrawForm").classList.remove("hidden");btn.disabled=false;msg.className="error";msg.textContent="Unable to submit: "+err.message}
 });
-</script>
+</script></body></html>
