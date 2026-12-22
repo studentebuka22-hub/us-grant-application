@@ -1,53 +1,112 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Withdrawal Administration</title>
-<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
-<style>
-*{box-sizing:border-box}body{margin:0;padding:24px;background:#f3f6fb;font:14px Arial;color:#172033}.wrap{max-width:1100px;margin:25px auto}.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 8px 30px #15284a12;margin-bottom:18px}h1{margin:0 0 8px}.muted{color:#718096}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#f5f7fb;border-radius:10px;padding:15px}.stat b{display:block;font-size:25px;margin-top:5px}.request{border:1px solid #e5eaf1;border-radius:11px;padding:16px;margin:12px 0}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.pill{padding:5px 10px;border-radius:20px;background:#fff2d8;color:#986000;font-weight:bold;text-transform:uppercase;font-size:11px}.details{background:#f7f9fc;padding:12px;border-radius:8px;line-height:1.7;margin:12px 0;overflow-wrap:anywhere}input{padding:11px;border:1px solid #d4dbe5;border-radius:8px;width:100%;margin:6px 0 10px}button{border:0;border-radius:8px;padding:11px 15px;color:#fff;background:#1769d2;font-weight:bold;cursor:pointer;margin:4px}button.reject{background:#b42318}button:disabled{opacity:.5}.error{color:#b42318}.success{color:#087443}@media(max-width:650px){.stats{grid-template-columns:1fr}.card{padding:15px}}
-</style></head><body><main class="wrap"><section class="card"><h1>Withdrawal administration</h1><p class="muted">No separate login form. This page requires an existing Firebase session with the administrator custom claim.</p><div id="access" class="error">Checking administrator access…</div></section>
-<section class="card"><div class="stats"><div class="stat">Pending<b id="pending">0</b></div><div class="stat">Approved<b id="approved">0</b></div><div class="stat">Rejected / Paid<b id="closed">0</b></div></div></section>
-<section class="card"><div class="top"><h2>Withdrawal requests</h2><button id="refresh">Refresh</button></div><div id="requests"></div></section></main>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
+<style>*{box-sizing:border-box}body{margin:0 auto;max-width:720px;padding:20px;background:#f3f6fb;font:15px Arial;color:#172033}.card{background:#fff;border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 6px 24px #15284a14}input,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #d5dce7;border-radius:8px;font:inherit}button{border:0;border-radius:8px;padding:12px 16px;background:#1769d2;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.5}.wide{width:100%}.big{font-size:30px;font-weight:700;color:#1769d2}.overlay{position:fixed;inset:0;background:#0d1c3499;display:flex;align-items:center;justify-content:center;padding:16px}.popup{position:relative;background:#fff;border-radius:18px;padding:30px 24px;width:100%;max-width:430px;text-align:center}.x{position:absolute;top:10px;right:10px;background:#eef1f6;color:#333}.hidden{display:none!important}p{overflow-wrap:anywhere;white-space:pre-line}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}.bar button{background:#eef1f6;color:#172033;padding:9px 12px}
+.bar select{padding:8px;border:1px solid #d5dce7;border-radius:8px}.bar label{font-size:13px}.bar input{width:36px;height:32px;padding:2px;margin:0;vertical-align:middle}
+.prev{max-width:430px;margin:0 auto 16px;border-radius:18px;overflow:hidden;box-shadow:0 14px 40px #0003;text-align:center}
+.inner{padding:4px 24px 22px}[contenteditable]{outline:1px dashed #9fb0cc;outline-offset:4px;min-height:1.4em}[contenteditable]:focus{outline:2px solid #5aa6ff}
+.pbtn{color:#fff;border-radius:8px;padding:12px}
+.head{background:var(--head,#10233f);color:#fff;padding:30px 24px 22px;border-bottom:4px solid #c9a14a}
+.ptitle{margin-top:14px;font:600 24px/1.3 'Playfair Display',Georgia,serif}
+.pmsg{font:400 15px/1.65 Poppins,Arial,sans-serif;color:#44516a;margin:16px 0;overflow-wrap:anywhere}
+.pbtn{background:var(--btn,#1769d2);font-family:Montserrat,Arial,sans-serif;font-weight:800}
+</style>
+<title>Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lora:wght@400;700&family=Montserrat:wght@500;800&family=Playfair+Display:wght@600;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head><body>
+<h2>Admin</h2>
+<div class="card" id="gate"><p id="who">Opening…</p></div>
+<div id="panel" class="hidden">
+<div class="card"><h3>Edit popup</h3><p>Tap inside a dashed box to type. Select words, then change their font, size or color.</p>
+<div class="bar" id="bar">
+<select data-cmd="fontName" aria-label="Font"><option value="">Font</option><option value="Poppins">Poppins</option><option value="Inter">Inter</option><option value="Montserrat">Montserrat</option><option value="Playfair Display">Playfair Display</option><option value="Lora">Lora</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option></select>
+<select data-cmd="fontSize" aria-label="Size"><option value="">Size</option><option value="2">Small</option><option value="3">Normal</option><option value="5">Large</option><option value="6">Extra large</option></select>
+<button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="underline"><u>U</u></button>
+<button type="button" data-cmd="justifyLeft">Left</button><button type="button" data-cmd="justifyCenter">Center</button><button type="button" data-cmd="removeFormat">Clear style</button>
+<label>Text <input type="color" data-cmd="foreColor" value="#1769d2"></label><label>Highlight <input type="color" data-cmd="hiliteColor" value="#fff3a3"></label>
+<label>Header <input type="color" id="headColor" value="#10233f"></label><label>Button <input type="color" id="btnColor" value="#1769d2"></label></div>
+<div class="prev" id="prev"><div class="head"><div class="ptitle" id="title" contenteditable="true">Withdrawal request submitted</div></div>
+<div class="inner"><div class="pmsg" id="text" contenteditable="true">Your request has been received and is awaiting review. Funds have not yet been transferred.</div>
+<div class="pbtn" id="button" contenteditable="true">Done</div></div></div>
+<button class="wide" id="save">Save popup</button></div>
+<h3>Withdrawals</h3><div id="list"></div></div>
 <script>
 const firebaseConfig={apiKey:"AIzaSyAZpwG84poO5mg9ZXKdW3iS2fJb4heLjuY",authDomain:"grant-6c54e.firebaseapp.com",projectId:"grant-6c54e",storageBucket:"grant-6c54e.firebasestorage.app",messagingSenderId:"1068994290884",appId:"1:1068994290884:web:ab02ed5401bcccf97bd591"};
-firebase.initializeApp(firebaseConfig);const db=firebase.database(),auth=firebase.auth();
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fmt=n=>new Intl.NumberFormat(undefined,{style:"currency",currency:"USD"}).format(Number(n)||0);
-let isAdmin=false;
-auth.onAuthStateChanged(async user=>{if(!user){document.getElementById("access").textContent="Access denied: sign in using the administrator account first.";return}
- try{const token=await user.getIdTokenResult(true);isAdmin=token.claims.admin===true;if(!isAdmin){document.getElementById("access").textContent="Access denied: administrator permission is required.";return}
- document.getElementById("access").className="success";document.getElementById("access").textContent="Administrator access verified.";load();
- }catch(e){document.getElementById("access").textContent="Unable to verify administrator access: "+e.message}
-});
-async function load(){if(!isAdmin)return;const host=document.getElementById("requests");host.textContent="Loading…";try{
- const s=await db.ref("withdrawals").once("value");let rows=[];s.forEach(x=>rows.push({id:x.key,...x.val()}));rows.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
- document.getElementById("pending").textContent=rows.filter(x=>x.status==="pending").length;document.getElementById("approved").textContent=rows.filter(x=>x.status==="approved").length;document.getElementById("closed").textContent=rows.filter(x=>["rejected","paid"].includes(x.status)).length;
- host.innerHTML=rows.length?rows.map(x=>`<article class="request"><div class="top"><strong>${fmt(x.amount)} · ${esc(x.uid)}</strong><span class="pill">${esc(x.status||"pending")}</span></div><p class="muted">Reference: ${esc(x.id)} · ${x.createdAt?new Date(x.createdAt).toLocaleString():""}</p><div class="details"><b>Bank:</b> ${esc(x.bankDetails?.bankName)}<br><b>Account name:</b> ${esc(x.bankDetails?.accountName)}<br><b>Account number:</b> ${esc(x.bankDetails?.accountNumber)}<br><b>Routing / sort code:</b> ${esc(x.bankDetails?.routingNumber)}<br><b>Reason:</b> ${esc(x.reason||"—")}</div>${x.status==="pending"?`<label>Administrator note</label><input id="note-${esc(x.id)}" placeholder="Reason / processing note"><button onclick="decide('${esc(x.id)}','approve')">Approve and deduct balance</button><button class="reject" onclick="decide('${esc(x.id)}','reject')">Reject request</button>`:""}</article>`).join(""):"<p>No withdrawal requests yet.</p>";
- }catch(e){host.innerHTML='<p class="error">Could not load requests: '+esc(e.message)+'</p>'}}
-async function decide(id,action){if(!isAdmin)return;const note=(document.getElementById("note-"+id)?.value||"").trim();if(action==="reject"&&!note){alert("Enter a reason for rejecting this request.");return}if(action==="approve"&&!confirm("Approve this withdrawal and deduct its amount from the user's balance?"))return;if(action==="reject"&&!confirm("Reject this withdrawal request?"))return;
+const app=firebase.initializeApp(firebaseConfig,"admin");const db=app.database(),auth=app.auth(),$=id=>document.getElementById(id);
+auth.onAuthStateChanged(async u=>{
+ if(!u){auth.signInAnonymously().catch(e=>$("who").textContent=e.message);return}
  try{
-  const root=db.ref();let failure="";
-  const result=await root.transaction(data=>{
-   if(!data||!data.withdrawals||!data.withdrawals[id])return;
-   const w=data.withdrawals[id];if(w.status!=="pending")return;
-   if(action==="approve"){
-    const user=data.users&&data.users[w.uid];if(!user){failure="User record not found.";return}
-    // Match the supplied Admin Dashboard: approvedAmount is the primary funds field.
-    const balanceField=["approvedAmount","balance","walletBalance","accountBalance","availableAmount","availableBalance","available_balance"]
-      .find(key=>Object.prototype.hasOwnProperty.call(user,key));
-    const rawBalance=balanceField?user[balanceField]:0;
-    const balance=Number(String(rawBalance??0).replace(/[^0-9.-]/g,""))||0;
-    const amount=Number(w.amount);
-    if(!balanceField){failure="The user's approvedAmount balance field was not found.";return}
-    if(!Number.isFinite(amount)||amount<=0||balance<amount){failure="Insufficient approved amount. Request was not approved.";return}
-    user[balanceField]=Number((balance-amount).toFixed(2));
-    w.status="approved";w.reason=note||"Approved by administrator. Balance deducted; payment processing is pending.";
-    w.balanceDeducted=true;w.approvedAt=Date.now();w.approvedBy=auth.currentUser.uid;
-   }else{w.status="rejected";w.reason=note;w.rejectedAt=Date.now();w.rejectedBy=auth.currentUser.uid;w.balanceDeducted=false}
-   w.updatedAt=Date.now();return data;
-  },undefined,false);
-  if(!result.committed){alert(failure||"Request was not changed. It may already have been processed.");}
-  else alert(action==="approve"?"Approved. User balance deducted once.":"Withdrawal rejected.");
-  load();
- }catch(e){alert("Action failed: "+e.message)}
+  const all=db.ref("withdrawals");await all.once("value");
+  $("gate").classList.add("hidden");$("panel").classList.remove("hidden");
+  const p=(await db.ref("settings/popup").once("value")).val()||{};
+  load(p);
+  all.on("value",render);
+ }catch(e){$("who").textContent="Not authorised yet. Your admin UID is: "+u.uid}
+});
+// Keeps only safe text tags and styles from the saved popup HTML
+function clean(html){
+ const src=new DOMParser().parseFromString(String(html||""),"text/html").body,out=document.createElement("div");
+ const ok=["DIV","P","BR","SPAN","B","STRONG","I","EM","U","FONT","UL","OL","LI"];
+ const css=["color","background-color","font-family","font-size","font-weight","font-style","text-decoration","text-align"];
+ (function walk(from,to){for(const n of from.childNodes){
+  if(n.nodeType===3){to.append(n.textContent);continue}
+  if(n.nodeType!==1||/^(SCRIPT|STYLE|IFRAME|OBJECT|TEMPLATE)$/.test(n.tagName))continue;
+  if(!ok.includes(n.tagName)){walk(n,to);continue}
+  const el=document.createElement(n.tagName);
+  for(const p of css){const v=n.style.getPropertyValue(p);if(v&&!/url|expression/i.test(v))el.style.setProperty(p,v)}
+  if(n.tagName==="FONT")for(const a of ["face","color","size"])if(n.hasAttribute(a))el.setAttribute(a,n.getAttribute(a));
+  walk(n,el);to.append(el);
+ }})(src,out);
+ return out.innerHTML;
 }
-document.getElementById("refresh").onclick=load;
+function load(p){
+ for(const [id,key] of [["title","title"],["text","message"]]){
+  if(p[key+"Html"])$(id).innerHTML=clean(p[key+"Html"]);else if(p[key])$(id).textContent=p[key];
+ }
+ if(p.button)$("button").textContent=p.button;
+ for(const k of ["headColor","btnColor"])if(p[k])$(k).value=p[k];
+ paint();
+}
+function paint(){$("prev").style.setProperty("--head",$("headColor").value);$("prev").style.setProperty("--btn",$("btnColor").value)}
+$("headColor").oninput=$("btnColor").oninput=paint;paint();
+let saved=null;
+document.addEventListener("selectionchange",()=>{const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0),n=r.commonAncestorContainer;
+ if($("title").contains(n)||$("text").contains(n))saved=r.cloneRange()});
+function format(cmd,value){
+ if(!saved)return;
+ const n=saved.commonAncestorContainer;($("title").contains(n)?$("title"):$("text")).focus();
+ const s=getSelection();s.removeAllRanges();s.addRange(saved);
+ document.execCommand("styleWithCSS",false,true);document.execCommand(cmd,false,value);
+}
+for(const el of $("bar").querySelectorAll("[data-cmd]")){
+ const c=el.dataset.cmd;
+ if(el.tagName==="BUTTON"){el.onmousedown=e=>e.preventDefault();el.onclick=()=>format(c)}
+ else el.onchange=()=>{if(el.value)format(c,el.value);if(el.tagName==="SELECT")el.value=""};
+}
+// Paste as plain text so outside formatting does not break the popup
+for(const id of ["title","text","button"])$(id).addEventListener("paste",e=>{e.preventDefault();document.execCommand("insertText",false,e.clipboardData.getData("text/plain"))});
+$("save").onclick=()=>db.ref("settings/popup").set({
+ title:$("title").innerText.trim(),message:$("text").innerText.trim(),button:$("button").innerText.trim(),
+ titleHtml:clean($("title").innerHTML),messageHtml:clean($("text").innerHTML),
+ headColor:$("headColor").value,btnColor:$("btnColor").value
+}).then(()=>alert("Saved"),e=>alert(e.message));
+function render(s){
+ const list=$("list");list.textContent="";
+ const rows=Object.entries(s.val()||{}).reverse();
+ for(const [id,w] of rows){
+  const card=document.createElement("div"),info=document.createElement("p"),b=document.createElement("button"),k=w.bankDetails||{};
+  card.className="card";
+  info.textContent="$"+w.amount+" · "+w.status+"\nUser: "+w.uid+"\n"+[k.bankName,k.accountName,k.accountNumber,k.routingNumber].join(" · ")+"\nRef: "+id;
+  b.textContent=w.restored?"Restored":w.deducted?"Restore this amount":"Never deducted";
+  b.disabled=!w.deducted||!!w.restored;
+  b.onclick=()=>{
+   if(!confirm("Return "+w.amount+" to this user?"))return;
+   b.disabled=true;
+   db.ref().update({["users/"+w.uid+"/approvedAmount"]:firebase.database.ServerValue.increment(Number(w.amount)),["withdrawals/"+id+"/restored"]:true,["withdrawals/"+id+"/status"]:"reversed"}).catch(e=>{alert(e.message);b.disabled=false});
+  };
+  card.append(info,b);list.append(card);
+ }
+}
 </script></body></html>
