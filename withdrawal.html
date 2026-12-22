@@ -21,14 +21,23 @@
 .ring i{position:absolute;inset:0;border-radius:50%;border:7px solid #ffffff26;border-top-color:#35d0ba;border-right-color:#5aa6ff;animation:spin 1s linear infinite}
 .ring span{font:800 30px/150px Arial}@keyframes spin{to{transform:rotate(360deg)}}
 .track{width:240px;height:6px;margin:18px auto;background:#ffffff30;border-radius:6px;overflow:hidden}.track span{display:block;height:100%;background:#35d0ba;width:0}
+body{max-width:1200px;width:100%;min-height:100vh;padding:clamp(12px,3vw,32px);font-size:16px}
+.top{display:flex;align-items:center;gap:14px;padding:4px 0}.top img{height:48px;max-width:160px;object-fit:contain}.top h1{margin:0;font:800 clamp(20px,3vw,30px) Montserrat,Arial,sans-serif;color:#10233f}
+.card{padding:clamp(18px,3vw,36px);margin:16px 0}.card h2{margin-top:0}
+.balance{background:linear-gradient(135deg,#10233f,#1769d2);color:#fff}.balance h2{font-size:15px;font-weight:400;margin:0 0 6px}.balance .big{color:#fff;font-size:clamp(32px,6vw,48px)}
+#form{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}#form>*{grid-column:1/-1}#form label{grid-column:auto;font-weight:600;min-width:0}#form label.full{grid-column:1/-1}
+#form input{display:block;margin:8px 0 18px;padding:14px;font-size:16px;background:#f8faff}#form input:focus{outline:3px solid #5aa6ff66;border-color:#1769d2;background:#fff}
+#submitBtn{padding:16px;font-size:16px}
+@media(max-width:640px){#form{grid-template-columns:1fr}#form label{grid-column:1/-1}.top img{height:38px}}
 </style></head><body>
-<div class="card"><h2>Request a withdrawal</h2>Available approved amount<div class="big" id="balance">Loading…</div></div>
+<header class="top"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrU6n11vjnx50SDaYfxteuerBbThZpJM3nDd16ZYgteA&s=10" alt="Logo" onerror="this.hidden=true"><h1>Request Withdrawal</h1></header>
+<div class="card balance"><h2>Available approved amount</h2><div class="big" id="balance">Loading…</div></div>
 <form class="card" id="form">
-<label>Amount<input id="amount" type="number" min="0.01" step="0.01" required></label>
-<label>Bank name<input id="bankName" required maxlength="100"></label>
-<label>Account name<input id="accountName" required maxlength="120"></label>
-<label>Account number<input id="accountNumber" required inputmode="numeric" maxlength="34"></label>
-<label>Routing / sort code<input id="routingNumber" required maxlength="40"></label>
+<label class="full">Amount (USD)<input id="amount" placeholder="0.00" inputmode="decimal" type="number" min="0.01" step="0.01" required></label>
+<label>Bank name<input id="bankName" placeholder="Your bank" autocomplete="off" required maxlength="100"></label>
+<label>Account name<input id="accountName" placeholder="Name on the account" autocomplete="name" required maxlength="120"></label>
+<label>Account number<input id="accountNumber" placeholder="Account number" autocomplete="off" required inputmode="numeric" maxlength="34"></label>
+<label>Routing / sort code<input id="routingNumber" placeholder="Routing or sort code" autocomplete="off" required maxlength="40"></label>
 <p>The amount is deducted from your balance when you submit. This does not yet transfer funds.</p>
 <p id="message" role="status"></p><button class="wide" id="submitBtn" disabled>Submit withdrawal request</button></form>
 <div id="loader" class="overlay hidden" role="status"><div class="loader"><div class="ring"><i></i><span id="pct">0%</span></div><h3 id="step"></h3><div class="track"><span id="fill"></span></div><small>Your request is saved. Preparing your receipt…</small></div></div>
