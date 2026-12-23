@@ -4,6 +4,8 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
 <style>*{box-sizing:border-box}body{margin:0 auto;max-width:720px;padding:20px;background:#f3f6fb;font:15px Arial;color:#172033}.card{background:#fff;border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 6px 24px #15284a14}input,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #d5dce7;border-radius:8px;font:inherit}button{border:0;border-radius:8px;padding:12px 16px;background:#1769d2;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.5}.wide{width:100%}.big{font-size:30px;font-weight:700;color:#1769d2}.overlay{position:fixed;inset:0;background:#0d1c3499;display:flex;align-items:center;justify-content:center;padding:16px}.popup{position:relative;background:#fff;border-radius:18px;padding:30px 24px;width:100%;max-width:430px;text-align:center}.x{position:absolute;top:10px;right:10px;background:#eef1f6;color:#333}.hidden{display:none!important}p{overflow-wrap:anywhere;white-space:pre-line}
 .code{font:13px monospace;min-height:260px}.prev{max-width:430px;margin:8px auto 16px;border-radius:18px;overflow:hidden;box-shadow:0 14px 40px #0003;text-align:center;background:#fff;overflow-wrap:anywhere}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0}.info dt{color:#6b778c;font-size:13px}.info dd{margin:2px 0 0;font-weight:700;overflow-wrap:anywhere}
+.user{display:block;width:100%;text-align:left;background:#eef1f6;color:#172033;margin:6px 0}.user.on{background:#1769d2;color:#fff}#users{max-height:320px;overflow:auto}
 </style>
 <title>Admin</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lora:wght@400;700&family=Montserrat:wght@500;800&family=Playfair+Display:wght@600;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
@@ -11,6 +13,15 @@
 <h2>Admin</h2>
 <div class="card" id="gate"><p id="who">Opening…</p></div>
 <div id="panel" class="hidden">
+<div class="card"><h3>Users</h3><input id="search" type="search" placeholder="Search name, email or phone"><div id="users">Loading users…</div></div>
+<form class="card hidden" id="edit"><h3 id="editTitle"></h3>
+<label>Full name<input id="f_username"></label>
+<label>Email (record only, login email stays the same)<input id="f_email"></label>
+<label>Phone<input id="f_phone"></label>
+<label>Address<input id="f_address"></label>
+<label>Business<input id="f_business"></label>
+<label>Approved amount (USD)<input id="f_approvedAmount" type="number" min="0" step="0.01" required></label>
+<button class="wide" id="saveUser">Save user</button></form>
 <div class="card"><h3>Popup div code</h3>
 <textarea id="code" class="code" spellcheck="false"><div style="background:#10233f;color:#fff;padding:30px 24px;border-bottom:4px solid #c9a14a">
   <div style="font:700 24px 'Playfair Display',serif">Withdrawal request submitted</div>
@@ -22,7 +33,7 @@
 <label>Done button color <input type="color" id="btnColor" value="#1769d2" style="height:40px"></label>
 <b>Preview</b><div class="prev" id="prev"></div>
 <button class="wide" id="save">Save popup</button></div>
-<h3>Withdrawals</h3><div id="list"></div></div>
+<h3 id="wTitle">All withdrawals</h3><div id="list"></div></div>
 <script>
 const firebaseConfig={apiKey:"AIzaSyAZpwG84poO5mg9ZXKdW3iS2fJb4heLjuY",authDomain:"grant-6c54e.firebaseapp.com",projectId:"grant-6c54e",storageBucket:"grant-6c54e.firebasestorage.app",messagingSenderId:"1068994290884",appId:"1:1068994290884:web:ab02ed5401bcccf97bd591"};
 const app=firebase.initializeApp(firebaseConfig,"admin");const db=app.database(),auth=app.auth(),$=id=>document.getElementById(id);
@@ -33,7 +44,8 @@ auth.onAuthStateChanged(async u=>{
   $("gate").classList.add("hidden");$("panel").classList.remove("hidden");
   const p=(await db.ref("settings/popup").once("value")).val()||{};
   if(p.html)$("code").value=p.html;if(p.button)$("button").value=p.button;if(p.btnColor)$("btnColor").value=p.btnColor;preview();
-  all.on("value",render);
+  all.on("value",s=>{snap=s;render()});
+  db.ref("users").on("value",s=>{users=s.val()||{};listUsers()},e=>$("users").textContent="Cannot list users with the current rules: "+e.message);
  }catch(e){$("who").textContent="Not authorised yet. Your admin UID is: "+u.uid}
 });
 // Shows your div code, but removes scripts and anything else that can run
@@ -63,9 +75,46 @@ const root=$("prev").attachShadow({mode:"open"});
 const preview=()=>root.innerHTML=clean($("code").value);
 $("code").oninput=preview;preview();
 $("save").onclick=()=>db.ref("settings/popup").set({html:$("code").value,button:$("button").value.trim(),btnColor:$("btnColor").value}).then(()=>alert("Saved"),e=>alert(e.message));
-function render(s){
+let users={},snap=null,selected=null,original={};
+const FIELDS=["username","email","phone","address","business"];
+function listUsers(){
+ const q=$("search").value.toLowerCase(),box=$("users");box.textContent="";
+ for(const [uid,u] of Object.entries(users)){
+  const text=(u.username||"No name")+" · "+(u.email||uid);
+  if(!(text+" "+(u.phone||"")).toLowerCase().includes(q))continue;
+  const b=document.createElement("button");b.type="button";b.className="user"+(uid===selected?" on":"");
+  b.textContent=text+" · $"+(Number(u.approvedAmount)||0);b.onclick=()=>select(uid);box.append(b);
+ }
+ if(!box.children.length)box.textContent="No users found.";
+}
+function select(uid){
+ selected=uid;const u=users[uid]||{};
+ for(const k of FIELDS){original[k]=String(u[k]??"");$("f_"+k).value=original[k]}
+ original.approvedAmount=Number(u.approvedAmount)||0;$("f_approvedAmount").value=original.approvedAmount;
+ $("editTitle").textContent="Edit "+(u.username||uid);$("edit").classList.remove("hidden");
+ $("wTitle").textContent="Withdrawals for "+(u.username||uid);listUsers();render();
+}
+$("search").oninput=listUsers;
+$("edit").onsubmit=async e=>{
+ e.preventDefault();
+ const uid=selected,btn=$("saveUser"),changes={},amount=Math.round(Number($("f_approvedAmount").value)*100)/100,before=original.approvedAmount;
+ if(!(amount>=0)){alert("Enter a valid amount.");return}
+ for(const k of FIELDS){const v=$("f_"+k).value.trim();if(v!==original[k])changes[k]=v}
+ btn.disabled=true;
+ try{
+  // Only overwrite the balance if it has not changed since you opened this user
+  if(amount!==before){
+   const r=await db.ref("users/"+uid+"/approvedAmount").transaction(c=>c===null||Number(c)===before?amount:undefined);
+   if(!r.committed){alert("This balance changed while you were editing. Check the new amount and save again.");select(uid);btn.disabled=false;return}
+  }
+  if(Object.keys(changes).length)await db.ref("users/"+uid).update(changes);
+  select(uid);alert("Saved");
+ }catch(err){alert(err.message)}
+ btn.disabled=false;
+};
+function render(){
  const list=$("list");list.textContent="";
- const rows=Object.entries(s.val()||{}).reverse();
+ const rows=Object.entries(snap?.val()||{}).filter(([,w])=>!selected||w.uid===selected).reverse();
  for(const [id,w] of rows){
   const card=document.createElement("div"),info=document.createElement("p"),b=document.createElement("button"),k=w.bankDetails||{};
   card.className="card";
