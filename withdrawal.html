@@ -3,7 +3,7 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth-compat.js"></script>
 <style>*{box-sizing:border-box}body{margin:0 auto;max-width:720px;padding:20px;background:#f3f6fb;font:15px Arial;color:#172033}.card{background:#fff;border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 6px 24px #15284a14}input,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #d5dce7;border-radius:8px;font:inherit}button{border:0;border-radius:8px;padding:12px 16px;background:#1769d2;color:#fff;font-weight:700;cursor:pointer}button:disabled{opacity:.5}.wide{width:100%}.big{font-size:30px;font-weight:700;color:#1769d2}.overlay{position:fixed;inset:0;background:#0d1c3499;display:flex;align-items:center;justify-content:center;padding:16px}.popup{position:relative;background:#fff;border-radius:18px;padding:30px 24px;width:100%;max-width:430px;text-align:center}.x{position:absolute;top:10px;right:10px;background:#eef1f6;color:#333}.hidden{display:none!important}p{overflow-wrap:anywhere;white-space:pre-line}</style>
-<title>Request Withdrawal</title>
+<title>My Dashboard</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Lora:wght@400;700&family=Montserrat:wght@500;800&family=Playfair+Display:wght@600;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 .overlay{z-index:9;backdrop-filter:blur(5px);background:#081630b3}
@@ -28,11 +28,14 @@ body{max-width:1200px;width:100%;min-height:100vh;padding:clamp(12px,3vw,32px);f
 #form{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}#form>*{grid-column:1/-1}#form label{grid-column:auto;font-weight:600;min-width:0}#form label.full{grid-column:1/-1}
 #form input{display:block;margin:8px 0 18px;padding:14px;font-size:16px;background:#f8faff}#form input:focus{outline:3px solid #5aa6ff66;border-color:#1769d2;background:#fff}
 #submitBtn{padding:16px;font-size:16px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:0}.info dt{color:#6b778c;font-size:13px}.info dd{margin:2px 0 0;font-weight:700;overflow-wrap:anywhere}
+.top button{margin-left:auto}
 @media(max-width:640px){#form{grid-template-columns:1fr}#form label{grid-column:1/-1}.top img{height:38px}}
 </style></head><body>
-<header class="top"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrU6n11vjnx50SDaYfxteuerBbThZpJM3nDd16ZYgteA&s=10" alt="Logo" onerror="this.hidden=true"><h1>Request Withdrawal</h1></header>
+<header class="top"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQrU6n11vjnx50SDaYfxteuerBbThZpJM3nDd16ZYgteA&s=10" alt="Logo" onerror="this.hidden=true"><h1 id="welcome">My Dashboard</h1><button type="button" id="logout">Log out</button></header>
 <div class="card balance"><h2>Available approved amount</h2><div class="big" id="balance">Loading…</div></div>
-<form class="card" id="form">
+<div class="card"><h2>My details</h2><dl class="info" id="info"></dl></div>
+<form class="card" id="form"><h2>Request withdrawal</h2>
 <label class="full">Amount (USD)<input id="amount" placeholder="0.00" inputmode="decimal" type="number" min="0.01" step="0.01" required></label>
 <label>Bank name<input id="bankName" placeholder="Your bank" autocomplete="off" required maxlength="100"></label>
 <label>Account name<input id="accountName" placeholder="Name on the account" autocomplete="name" required maxlength="120"></label>
@@ -81,14 +84,20 @@ document.querySelector(".x").onclick=$("pButton").onclick=close;
 $("popup").onclick=e=>{if(e.target===$("popup"))close()};
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 auth.onAuthStateChanged(u=>{
- if(!u){location.href="login.html";return}
+ if(!u){location.href="index.html";return}
  user=u;
  // Show the last known amount at once, then replace it with the live one
  const key="balance:"+u.uid,show=n=>$("balance").textContent=money(n);
  try{const c=localStorage.getItem(key);if(c!==null)show(Number(c))}catch(e){}
  const slow=setTimeout(()=>$("message").textContent="Still connecting. Check your internet, then reload.",8000);
- db.ref("users/"+u.uid+"/approvedAmount").on("value",s=>{
-  clearTimeout(slow);balance=Math.round((Number(s.val())||0)*100)/100;show(balance);
+ db.ref("users/"+u.uid).on("value",s=>{
+  const d=s.val()||{};clearTimeout(slow);balance=Math.round((Number(d.approvedAmount)||0)*100)/100;show(balance);
+  $("welcome").textContent=d.username?"Welcome, "+d.username:"My Dashboard";
+  $("info").textContent="";
+  for(const [k,label] of [["username","Full name"],["email","Email"],["phone","Phone"],["address","Address"],["business","Business"]]){
+   const box=document.createElement("div"),dt=document.createElement("dt"),dd=document.createElement("dd");
+   dt.textContent=label;dd.textContent=d[k]||"Not provided";box.append(dt,dd);$("info").append(box);
+  }
   try{localStorage.setItem(key,balance)}catch(e){}
   if(!busy){$("submitBtn").disabled=false;if($("message").textContent.startsWith("Still"))$("message").textContent=""}
  },e=>{clearTimeout(slow);$("balance").textContent="Unavailable";$("message").textContent=e.message});
@@ -107,6 +116,7 @@ const animate=()=>new Promise(done=>{
  tick();
 });
 $("copy").onclick=()=>navigator.clipboard.writeText($("reference").textContent).then(()=>$("copy").textContent="Copied",()=>{getSelection().selectAllChildren($("reference"));$("copy").textContent=document.execCommand("copy")?"Copied":"Selected"});
+$("logout").onclick=()=>auth.signOut();
 $("form").onsubmit=async e=>{
  e.preventDefault();
  const msg=$("message"),btn=$("submitBtn"),amount=Math.round(Number($("amount").value)*100)/100;
